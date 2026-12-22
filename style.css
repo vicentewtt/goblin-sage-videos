@@ -1,0 +1,86 @@
+:root { --ink:#000; --soft:#616161; --line:#e0e0e0; --blue:#1f3bff; --purple:#6b2fd6; --red:#d1121f; --yellow:#ffe14a; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:#fff; color:var(--ink); font:400 17px/1.45 "Familjen Grotesk", sans-serif; padding-bottom:max(48px, env(safe-area-inset-bottom)); }
+button, input, textarea, select { font:inherit; color:inherit; }
+.mono, code { font-family:"JetBrains Mono", monospace; font-size:.8em; }
+code { overflow-wrap:anywhere; background:#f5f5f5; padding:2px 6px; }
+.top, main { max-width:1040px; margin:0 auto; padding-inline:24px; }
+.top { display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding-block:16px; border-bottom:2px solid var(--ink); }
+.top span { color:var(--soft); text-align:right; }
+.top span.on { color:var(--ink); }
+.lead { padding-block:48px; display:grid; grid-template-columns:repeat(12, 1fr); column-gap:24px; align-items:end; }
+h1 { grid-column:1 / 9; margin:0; font-size:clamp(44px, 8vw, 96px); line-height:.94; letter-spacing:-.035em; font-weight:700; text-wrap:balance; }
+#subline { grid-column:1 / 9; margin:16px 0 0; color:var(--soft); max-width:60ch; }
+.action { grid-column:9 / 13; grid-row:1 / 3; display:flex; flex-direction:column; gap:8px; }
+.primary { min-height:64px; padding:0 24px; border:0; background:var(--ink); color:#fff; font-weight:700; font-size:21px; cursor:pointer; touch-action:manipulation; }
+.primary:hover:not(:disabled) { background:var(--blue); }
+.primary:disabled { background:#eee; color:#757575; cursor:default; }
+.status { margin:0; min-height:1.45em; color:var(--soft); font-size:15px; }
+.status.bad, .error { color:var(--red); }
+:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+h2 { font-size:24px; line-height:1.15; letter-spacing:-.01em; margin:0 0 8px; }
+.setup { border-top:2px solid var(--ink); padding-block:24px 32px; }
+.setup p { max-width:65ch; margin:0 0 16px; }
+.setup label { font-weight:700; }
+.inline { display:flex; gap:8px; margin-block:8px; }
+.inline input { flex:1; min-width:0; }
+input:not([type=file], [type=checkbox]), textarea, select { border:1px solid #9e9e9e; background:#fff; padding:8px; border-radius:0; min-height:44px; width:100%; }
+.inline button, .ghost { min-height:44px; padding:0 16px; border:2px solid var(--ink); background:#fff; font-weight:700; cursor:pointer; white-space:nowrap; }
+.inline button:hover, .ghost:hover { background:var(--ink); color:#fff; }
+.error { margin:0; min-height:0; }
+
+.list { list-style:none; margin:0; padding:0; }
+.row { position:relative; display:grid; grid-template-columns:repeat(12, 1fr); column-gap:24px; border-top:2px solid var(--ink); padding-block:24px; }
+/* The row's own top rule fills up while it uploads. */
+.row::before { content:""; position:absolute; left:0; top:-2px; height:8px; width:100%; background:var(--blue); transform-origin:0 0; transform:scaleX(var(--p, 0)); transition:transform .25s linear; }
+.row[data-state=done]::before, .row[data-state=exists]::before { background:var(--ink); }
+.row[data-state=error]::before { background:var(--red); }
+.date { grid-column:1 / 3; }
+.day { display:block; font-weight:700; font-size:80px; line-height:.8; letter-spacing:-.05em; font-variant-numeric:tabular-nums; }
+.when { display:block; margin-top:16px; color:var(--soft); font-size:15px; line-height:1.3; max-width:9ch; }
+.thumb { grid-column:3 / 6; aspect-ratio:16 / 9; width:100%; object-fit:cover; background:#f5f5f5; border:1px solid var(--line); display:block; }
+.body { grid-column:6 / 13; min-width:0; }
+.title { font-weight:700; font-size:24px; line-height:1.15; letter-spacing:-.01em; margin:0; overflow-wrap:anywhere; }
+.state { margin:8px 0 0; font-size:15px; color:var(--soft); }
+.state a { color:var(--blue); }
+.row[data-state=error] .state { color:var(--red); }
+.row[data-state=active] .state, .row[data-state=done] .state { color:var(--ink); font-weight:500; }
+.row.off .day, .row.off .thumb, .row.off .title { opacity:.35; }
+.tools { display:flex; flex-wrap:wrap; gap:4px 24px; margin-top:8px; align-items:start; }
+.tools label { display:inline-flex; gap:8px; align-items:center; min-height:44px; cursor:pointer; }
+.tools input[type=checkbox] { width:20px; height:20px; accent-color:var(--ink); margin:0; }
+.link { background:none; border:0; padding:0; min-height:44px; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+.edit { grid-column:6 / 13; display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; padding-top:16px; }
+.edit label { font-weight:500; font-size:15px; display:grid; gap:4px; align-content:start; }
+.edit .wide { grid-column:1 / -1; }
+.edit input, .edit textarea, .edit select { font-weight:400; font-size:16px; }
+.edit textarea { min-height:168px; resize:vertical; }
+.count { color:var(--soft); font-weight:400; }
+fieldset { border:0; margin:0; padding:0; min-width:0; display:contents; }
+
+.drop { display:flex; gap:24px; align-items:center; border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); padding-block:24px; cursor:pointer; position:relative; }
+.drop input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
+.drop .plus { font-size:80px; line-height:.6; font-weight:400; width:80px; }
+.drop:hover, .drop.over { background:var(--yellow); }
+.drop:focus-within { outline:3px solid var(--blue); outline-offset:2px; }
+#scheduledBox { padding-top:48px; }
+.scheduled { list-style:none; padding:0; margin:0; }
+.scheduled li { display:grid; grid-template-columns:repeat(12, 1fr); column-gap:24px; padding-block:8px; border-top:1px solid var(--line); }
+.scheduled time { grid-column:1 / 4; color:var(--soft); }
+.scheduled a { grid-column:4 / 13; color:inherit; }
+
+@media (max-width:720px) {
+  .top, main { padding-inline:16px; }
+  .lead { display:block; padding-block:32px; }
+  .action { margin-top:24px; }
+  .row { grid-template-columns:88px 1fr; column-gap:16px; padding-block:24px 16px; }
+  .date { grid-column:1; } .day { font-size:64px; }
+  .thumb { grid-column:2; }
+  .body, .edit { grid-column:1 / -1; }
+  .body { margin-top:16px; }
+  .edit { grid-template-columns:1fr 1fr; } .edit .mode { grid-column:1 / -1; }
+  .drop .plus { font-size:64px; width:56px; }
+  .scheduled time, .scheduled a { grid-column:1 / -1; }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }

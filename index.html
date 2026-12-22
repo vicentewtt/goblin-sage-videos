@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<title>Parrilla de Goblinsillo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cpath d='M16 6v15M9 13l7-7 7 7M7 26h18' stroke='%23fff' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <strong>Parrilla</strong>
+  <span id="channel" class="mono">Sin conectar</span>
+</header>
+<main>
+  <section class="lead">
+    <h1 id="headline">Cargando la parrilla</h1>
+    <p id="subline"></p>
+    <div class="action">
+      <button id="uploadAll" class="primary" disabled>Subir</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="setup" class="setup" hidden>
+    <h2>Conectar tu canal (una sola vez)</h2>
+    <p>Pega aquí el ID de cliente que te da Google Cloud. No es una contraseña, y tu clave de Google nunca pasa por esta página.</p>
+    <form id="setupForm">
+      <label for="clientId">ID de cliente</label>
+      <div class="inline">
+        <input id="clientId" autocomplete="off" spellcheck="false" placeholder="1234-abc.apps.googleusercontent.com">
+        <button>Guardar</button>
+      </div>
+      <p id="setupError" class="error" role="alert"></p>
+    </form>
+    <p>Dirección que hay que autorizar en Google Cloud: <code id="origin"></code></p>
+  </section>
+
+  <ol id="list" class="list"></ol>
+
+  <label class="drop" id="drop">
+    <input id="files" type="file" accept="video/*,image/jpeg,image/png" multiple>
+    <span class="plus" aria-hidden="true">+</span>
+    <span><b>Agregar otros videos</b><br>Elige o arrastra el video y su miniatura con el mismo nombre.</span>
+  </label>
+
+  <section id="scheduledBox" hidden>
+    <h2>Ya programados en el canal</h2>
+    <ul id="scheduled" class="scheduled"></ul>
+  </section>
+</main>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+{
+  "videos": [
+    {
+      "id": "playstation",
+      "title": "La TRAICIÓN de Nintendo que creó PlayStation",
+      "description": "PlayStation iba a ser una consola de Nintendo. Hasta que Nintendo humilló a Sony frente a toda la industria.\n\n0:00 Intro\n0:22 Round 1: La alianza\n0:45 Round 2: La traición\n1:11 Round 3: La venganza\n1:31 Round 4: El precio\n1:58 Round 5: El resultado\n\n#PlayStation #Nintendo #Videojuegos",
+      "tags": [
+        "PlayStation",
+        "Nintendo",
+        "Videojuegos",
+        "historia de PlayStation",
+        "Sony",
+        "Super Nintendo",
+        "Ken Kutaragi",
+        "Sega Saturn",
+        "Nintendo 64"
+      ],
+      "categoryId": "20",
+      "language": "es-419",
+      "video": "media/playstation.mp4",
+      "thumbnail": "media/playstation.jpg",
+      "date": "2026-12-23",
+      "time": "20:00"
+    },
+    {
+      "id": "errores",
+      "title": "5 ERRORES que cambiaron los videojuegos para siempre",
+      "description": "GTA, Street Fighter, Silent Hill... algunas de sus mejores ideas nacieron por accidente.\n\n0:00 Intro\n0:19 5: Los marcianos que aceleran\n0:46 4: La niebla de Silent Hill\n1:05 3: Los enemigos que vuelan\n1:28 2: Los combos\n1:51 1: La policía loca\n\n#GTA #Videojuegos #Gaming",
+      "tags": [
+        "GTA",
+        "Videojuegos",
+        "Gaming",
+        "errores en videojuegos",
+        "Street Fighter",
+        "Silent Hill",
+        "Devil May Cry",
+        "Space Invaders",
+        "curiosidades de videojuegos"
+      ],
+      "categoryId": "20",
+      "language": "es-419",
+      "video": "media/errores.mp4",
+      "thumbnail": "media/errores.jpg",
+      "date": "2026-12-26",
+      "time": "20:00"
+    },
+    {
+      "id": "atari",
+      "title": "¿Por qué Atari ENTERRÓ este juego en el desierto?",
+      "description": "Durante 30 años fue una leyenda. En 2014 fueron a cavar.\n\n0:00 Intro\n0:23 Pista 1: La víctima\n0:44 Pista 2: El sospechoso\n1:18 Pista 3: La escena del crimen\n1:48 Pista 4: La excavación\n2:09 El veredicto\n\n#Atari #ET #Videojuegos",
+      "tags": [
+        "Atari",
+        "ET",
+        "Videojuegos",
+        "juego enterrado",
+        "Alamogordo",
+        "Howard Scott Warshaw",
+        "peor juego de la historia",
+        "historia de los videojuegos"
+      ],
+      "categoryId": "20",
+      "language": "es-419",
+      "video": "media/atari.mp4",
+      "thumbnail": "media/atari.jpg",
+      "date": "2026-12-27",
+      "time": "20:00"
+    },
+    {
+      "id": "minecraft",
+      "title": "La historia de MINECRAFT, año por año",
+      "description": "Empezó como el proyecto nocturno de un solo programador en Suecia. Hoy es el juego más vendido de la historia.\n\n0:00 Intro\n0:19 2009: El proyecto nocturno\n0:54 2010: Mojang\n1:07 2011: El lanzamiento\n1:22 2014: Microsoft\n1:40 2020: 200 millones\n1:58 2023: Récord mundial\n2:05 2025: Película y récord\n2:13 2026: 425 millones\n2:20 ¿Por qué funcionó?\n\n#Minecraft #Mojang #Videojuegos",
+      "tags": [
+        "Minecraft",
+        "Mojang",
+        "Videojuegos",
+        "historia de Minecraft",
+        "Notch",
+        "Microsoft",
+        "juego más vendido"
+      ],
+      "categoryId": "20",
+      "language": "es-419",
+      "video": "media/minecraft.mp4",
+      "thumbnail": "media/minecraft.jpg",
+      "date": "2026-12-28",
+      "time": "20:00"
+    }
+  ]
+}
