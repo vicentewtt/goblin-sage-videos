@@ -1,0 +1,10 @@
+Voces (modelos Piper, https://huggingface.co/rhasspy/piper-voices)
+- Román: es_ES carlfm x_low. Datos: https://github.com/carlfm01/my-speech-datasets (dominio público)
+- Darío: es_ES davefx medium. Datos: https://github.com/OHF-Voice/voice-datasets (CC0)
+- Aldo: es_MX ald medium. Datos: https://huggingface.co/datasets/rmcpantoja/Ald_Mexican_Spanish_speech_dataset (Unlicense)
+- Clara: es_MX claude high. https://huggingface.co/spaces/HirCoir/Piper-TTS-Spanish (Apache 2.0)
+
+Software
+- Piper / @diffusionstudio/piper-wasm (MIT)
+- espeak-ng (GPL-3.0), código fuente: https://github.com/espeak-ng/espeak-ng
+- ONNX Runtime Web (MIT)
