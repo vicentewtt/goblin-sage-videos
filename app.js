@@ -419,7 +419,7 @@ function buildRow(v) {
   const row = el('li', { className: 'row' });
   row.dataset.key = v.key;
   const locked = busy || v.state === 'done' || v.state === 'exists';
-  const img = el('img', { className: 'thumb', alt: '', src: v.thumbUrl || v.thumbnail || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' });
+  const img = el('img', { className: 'thumb', alt: '', src: v.thumbUrl || v.thumbnail || v.preview || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' });
   const title = el('h3', { className: 'title', textContent: v.title || 'Sin título' });
   const body = el('div', { className: 'body' }, title, el('p', { className: 'state' }));
   if (!locked) {
