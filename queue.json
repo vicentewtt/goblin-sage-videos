@@ -136,6 +136,111 @@
       "preview": "media/reddead.jpg",
       "date": "2027-01-01",
       "time": "20:00"
+    },
+    {
+      "id": "corto-promesa",
+      "title": "En este mundo, si prometes algo, no puedes dormir #minecraft #shorts",
+      "description": "En este mundo, si prometes algo y no lo cumples, no duermes. Y el goblin prometió demasiado.\n\n#minecraft #shorts #animacion #historias #enestemundo",
+      "tags": [
+        "minecraft",
+        "shorts",
+        "en este mundo",
+        "animacion minecraft",
+        "historias de minecraft",
+        "aldeanos",
+        "goblin",
+        "historias cortas"
+      ],
+      "categoryId": "20",
+      "language": "es-419",
+      "video": "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/shorts/s1.mp4",
+      "preview": "media/corto1.jpg",
+      "date": "2026-12-28",
+      "time": "19:30"
+    },
+    {
+      "id": "corto-nariz",
+      "title": "En este mundo, la nariz te crece por metiche #minecraft #shorts",
+      "description": "En este mundo, cada vez que te metes en lo que no te importa, te crece la nariz.\n\n#minecraft #shorts #animacion #historias #enestemundo",
+      "tags": [
+        "minecraft",
+        "shorts",
+        "en este mundo",
+        "animacion minecraft",
+        "historias de minecraft",
+        "aldeanos",
+        "goblin",
+        "historias cortas"
+      ],
+      "categoryId": "20",
+      "language": "es-419",
+      "video": "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/shorts/s2.mp4",
+      "preview": "media/corto2.jpg",
+      "date": "2026-12-29",
+      "time": "19:30"
+    },
+    {
+      "id": "corto-transparente",
+      "title": "En este mundo, si te olvidan, te vuelves transparente #minecraft #shorts",
+      "description": "En este mundo, si nadie se acuerda de ti, empiezas a volverte transparente.\n\n#minecraft #shorts #animacion #historias #enestemundo",
+      "tags": [
+        "minecraft",
+        "shorts",
+        "en este mundo",
+        "animacion minecraft",
+        "historias de minecraft",
+        "aldeanos",
+        "goblin",
+        "historias cortas"
+      ],
+      "categoryId": "20",
+      "language": "es-419",
+      "video": "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/shorts/s3.mp4",
+      "preview": "media/corto3.jpg",
+      "date": "2026-12-30",
+      "time": "19:30"
+    },
+    {
+      "id": "corto-sol",
+      "title": "En este mundo, el sol no sale hasta que se ríe #minecraft #shorts",
+      "description": "En este mundo, el sol solo sale si alguien lo hace reír. Y hoy le toca al que no es chistoso.\n\n#minecraft #shorts #animacion #historias #enestemundo",
+      "tags": [
+        "minecraft",
+        "shorts",
+        "en este mundo",
+        "animacion minecraft",
+        "historias de minecraft",
+        "aldeanos",
+        "goblin",
+        "historias cortas"
+      ],
+      "categoryId": "20",
+      "language": "es-419",
+      "video": "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/shorts/s4.mp4",
+      "preview": "media/corto4.jpg",
+      "date": "2026-12-31",
+      "time": "19:30"
+    },
+    {
+      "id": "corto-sombra",
+      "title": "En este mundo, tu sombra se atreve más que tú #minecraft #shorts",
+      "description": "En este mundo, tu sombra hace lo que tú no te atreves a hacer.\n\n#minecraft #shorts #animacion #historias #enestemundo",
+      "tags": [
+        "minecraft",
+        "shorts",
+        "en este mundo",
+        "animacion minecraft",
+        "historias de minecraft",
+        "aldeanos",
+        "goblin",
+        "historias cortas"
+      ],
+      "categoryId": "20",
+      "language": "es-419",
+      "video": "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/shorts/s5.mp4",
+      "preview": "media/corto5.jpg",
+      "date": "2027-01-01",
+      "time": "19:30"
     }
   ]
 }
