@@ -1,0 +1,15 @@
+# Panel de Goblinsillo
+
+Página estática (GitHub Pages). `app.js` sube videos, `panel.js` maneja calendario, estadísticas, comentarios, listas y pendientes.
+
+Al preparar una tanda solo se edita `queue.json`:
+
+- `videos`: `id`, `title`, `description`, `tags`, `categoryId`, `language`, `video` (o `parts` + `size` si pasa los 100 MB), `thumbnail` (largos), `preview`, `date`, `time`. Se reemplaza la lista completa en cada tanda.
+- `changes`: miniaturas nuevas para videos ya publicados (`title`, `thumbnail` con `?v=N`).
+- `playlists`: `title`, `description`, `match` (expresión que calza con el título).
+- `share`: `title`, `text`. `links`: `to`, `shorts` (pendientes de "Video relacionado").
+- `remove`: videos programados que se ofrece borrar (`id`, `title`, `date`, `time`). Nunca borra publicados.
+
+`config.json` guarda el plan: shorts todos los días 19:30, largos jueves y domingo 20:00 (0 = domingo).
+
+Al cambiar código, subir el `?v=` en `index.html` y en el import de `app.js`. Contenido del canal: solo en español.

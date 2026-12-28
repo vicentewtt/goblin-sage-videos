@@ -1,5 +1,26 @@
 {
   "clientId": "637227631060-j4tein2068p2pp56up1t3h7jq00dhcnt.apps.googleusercontent.com",
   "channelId": "UCoQVaWajK-a6RLoO8S8QQtA",
-  "channelName": "Goblinsillo"
+  "channelName": "Goblinsillo",
+  "plan": {
+    "short": {
+      "time": "19:30",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "long": {
+      "time": "20:00",
+      "days": [
+        0,
+        4
+      ]
+    }
+  }
 }

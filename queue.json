@@ -65,12 +65,7 @@
    "time": "20:00"
   }
  ],
- "changes": [
-  {
-   "title": "El escape de Alcatraz explicado en Minecraft",
-   "thumbnail": "media/alcatraz.jpg?v=2"
-  }
- ],
+ "changes": [],
  "share": {
   "title": "El escape de Alcatraz explicado en Minecraft",
   "text": "Tres presos escaparon de Alcatraz y dejaron cabezas falsas en sus camas. La historia real, explicada en Minecraft:"
@@ -81,5 +76,17 @@
    "La historia de GTA 5 contada en Minecraft",
    "La cabeza FALSA que engañó a los guardias de Alcatraz"
   ]
- }
+ },
+ "playlists": [
+  {
+   "title": "Explicado en Minecraft",
+   "description": "Casos reales contados con las reglas de Minecraft.",
+   "match": "explicado en minecraft"
+  },
+  {
+   "title": "En este mundo…",
+   "description": "Historias de mundos con una regla rara, hechas en Minecraft.",
+   "match": "^en este mundo"
+  }
+ ]
 }

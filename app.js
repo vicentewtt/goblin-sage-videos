@@ -1,13 +1,16 @@
 // Uploads the prepared queue (queue.json) and any local files to YouTube, straight from the browser.
+import { createPanel } from './panel.js?v=8';
 const API = 'https://www.googleapis.com/youtube/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/youtube/v3';
-const SCOPE = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly';
+// One permission for everything the page does; stats are optional.
+const MAIN_SCOPE = 'https://www.googleapis.com/auth/youtube.force-ssl';
+const SCOPE = `${MAIN_SCOPE} https://www.googleapis.com/auth/yt-analytics.readonly`;
 const LONG_TIME = '20:00', SHORT_TIME = '19:30';
 const $ = (id) => document.getElementById(id);
 
 let config = {}, videos = [], scheduled = [], uploadedTitles = new Map();
-let removals = [], removing = false;
-let changes = [], links = null, share = null, channelVideos = [], connecting = false;
+let removals = [], removing = false, removalsChecked = false;
+let changes = [], queue = {}, channel = null, channelVideos = [], connecting = false, panel = null;
 let token = null, tokenExpires = 0, tokenClient = null, busy = false, seq = 0;
 
 const store = {
@@ -71,7 +74,7 @@ function getToken(prompt = '') {
   return new Promise((resolve, reject) => {
     tokenClient.callback = (res) => {
       if (res.error) return reject(new UserError('Google no dio el permiso. Aprieta el botón otra vez y acepta.'));
-      if (!google.accounts.oauth2.hasGrantedAllScopes(res, ...SCOPE.split(' '))) {
+      if (!google.accounts.oauth2.hasGrantedAllScopes(res, MAIN_SCOPE)) {
         return reject(new UserError('Falta un permiso. Aprieta de nuevo y marca todas las casillas.'));
       }
       token = res.access_token;
@@ -106,17 +109,19 @@ function apiError(status, text) {
   return new UserError(REASONS[reason] || `YouTube respondió con error ${status}${message ? ': ' + message.replace(/<[^>]+>/g, '') : ''}`);
 }
 
-async function api(path) {
-  const res = await fetch(`${API}/${path}`, { headers: { Authorization: `Bearer ${token}` } });
+async function api(path, { method = 'GET', body } = {}) {
+  const headers = { Authorization: `Bearer ${await getToken()}` };
+  if (body) headers['Content-Type'] = 'application/json; charset=UTF-8';
+  const res = await fetch(`${API}/${path}`, { method, headers, body: body && JSON.stringify(body) });
   if (!res.ok) throw apiError(res.status, await res.text());
-  return res.json();
+  return res.status === 204 ? null : res.json();
 }
 
 const normalize = (s) => s.toLowerCase().replace(/\s+/g, ' ').trim();
 
 async function loadChannel() {
-  const mine = await api('channels?part=snippet,contentDetails&mine=true');
-  const channel = mine.items?.[0];
+  const mine = await api('channels?part=snippet,contentDetails,statistics&mine=true');
+  channel = mine.items?.[0];
   if (!channel) throw new UserError(REASONS.youtubeSignupRequired);
   $('channel').textContent = channel.snippet.title;
   $('channel').className = 'mono on';
@@ -125,24 +130,39 @@ async function loadChannel() {
     tokenExpires = 0;
     throw new UserError(`Te conectaste con "${channel.snippet.title}", no con ${config.channelName}. Aprieta de nuevo y elige el canal correcto.`);
   }
-  const uploads = await api(`playlistItems?part=contentDetails&maxResults=50&playlistId=${channel.contentDetails.relatedPlaylists.uploads}`)
-    .catch(() => ({ items: [] }));
-  const ids = uploads.items.map((i) => i.contentDetails.videoId);
-  const details = ids.length ? await api(`videos?part=snippet,status,statistics&id=${ids.join(',')}`) : { items: [] };
+  // The newest 150 uploads are enough for the calendar and the duplicate check.
+  const items = [];
+  for (let page = '', i = 0; i < 3; i++) {
+    const list = await api(`playlistItems?part=contentDetails&maxResults=50&playlistId=${channel.contentDetails.relatedPlaylists.uploads}${page && `&pageToken=${page}`}`)
+      .catch(() => ({ items: [] }));
+    const ids = list.items.map((x) => x.contentDetails.videoId);
+    if (ids.length) items.push(...(await api(`videos?part=snippet,status,statistics,contentDetails&id=${ids.join(',')}`)).items);
+    page = list.nextPageToken || '';
+    if (!page) break;
+  }
+  const details = { items };
   uploadedTitles = new Map(details.items.map((v) => [normalize(v.snippet.title), v.id]));
   channelVideos = details.items;
   store.set('ids', JSON.stringify([...uploadedTitles]));
-  scheduled = details.items.filter((v) => v.status.publishAt && new Date(v.status.publishAt) > new Date())
-    .map((v) => ({ id: v.id, title: v.snippet.title, when: new Date(v.status.publishAt) }))
-    .sort((a, b) => a.when - b.when);
+  refreshSchedule();
+  // Offers to delete only what is really still waiting on the channel.
+  removals = removals.filter((r) => scheduled.some((s) => s.id === r.id));
+  removalsChecked = true;
+  renderRemovals();
   for (const v of videos) {
     const id = uploadedTitles.get(normalize(v.title));
     if (id && v.state !== 'done') Object.assign(v, { state: 'exists', videoId: id, include: false, p: 1 });
   }
   fixDates();
-  renderScheduled();
   render();
-  renderManage();
+  // Stats and comments load on their own, so an upload never waits for them.
+  panel.refresh();
+}
+
+function refreshSchedule() {
+  scheduled = channelVideos.filter((v) => v.status.publishAt && new Date(v.status.publishAt) > new Date())
+    .map((v) => ({ id: v.id, title: v.snippet.title, when: new Date(v.status.publishAt) }))
+    .sort((a, b) => a.when - b.when);
 }
 
 // Moves videos whose slot already passed or is already used on the channel.
@@ -246,12 +266,12 @@ async function uploadOne(v) {
   try {
     if (v.mode === 'schedule' && isLate(at(v))) throw new UserError('Esa hora ya pasó. Cambia la fecha.');
     v.p = 0;
-    let blob = v.videoFile;
+    let blob = v.videoFile || v.blob;
     if (!blob) {
       setState(v, 'active', 'Trayendo el video');
       blob = await fetchVideo(v, (p) => { v.p = p * 0.2; setState(v, 'active', `Trayendo el video ${Math.round(p * 100)} %`); });
     }
-    const base = v.videoFile ? 0 : 0.2;
+    const base = v.videoFile || v.blob ? 0 : 0.2;
     const result = await sendVideo(v, blob, (p) => {
       v.p = base + p * (0.96 - base);
       setState(v, 'active', p < 1 ? `Subiendo ${Math.round(p * 100)} %` : 'YouTube está guardando el video');
@@ -270,8 +290,10 @@ async function uploadOne(v) {
     else if (v.mode === 'schedule') {
       scheduled.push({ id: result.id, title: v.title, when: new Date(result.status.publishAt) });
       scheduled.sort((a, b) => a.when - b.when);
-      renderScheduled();
     }
+    try { await panel.fileVideo(v.title, result.id); }
+    catch (e) { v.note += ' No quedó en su lista de reproducción: ' + e.message; }
+    v.blob = null;
     v.include = false;
     setState(v, 'done');
   } catch (e) {
@@ -282,7 +304,7 @@ async function uploadOne(v) {
 
 async function changeThumbnail(c) {
   try {
-    c.state = 'active'; c.note = 'Cambiando la miniatura'; renderManage();
+    c.state = 'active'; c.note = 'Cambiando la miniatura'; panel.renderJobs();
     const id = uploadedTitles.get(normalize(c.title));
     if (!id) throw new UserError('No encontré ese video en el canal.');
     await sendThumbnail(id, await fetchBlob(c.thumbnail, () => {}));
@@ -291,7 +313,7 @@ async function changeThumbnail(c) {
   } catch (e) {
     c.state = 'error'; c.note = e instanceof UserError ? e.message : 'Algo falló: ' + e.message;
   }
-  renderManage();
+  panel.renderJobs();
 }
 
 async function uploadAll() {
@@ -301,7 +323,7 @@ async function uploadAll() {
   busy = true;
   say('Conectando con YouTube');
   render();
-  renderManage();
+  panel.renderJobs();
   let lock = null;
   try {
     await getToken();
@@ -324,7 +346,7 @@ async function uploadAll() {
     lock?.release?.();
     busy = false;
     render();
-    renderManage();
+    panel.renderJobs();
   }
 }
 
@@ -342,6 +364,25 @@ function validate(v) {
   if (v.tags.join(',').length + v.tags.filter((t) => t.includes(' ')).length * 2 > 500) return `${name}: hay demasiadas etiquetas.`;
   if (v.mode === 'schedule' && Number.isNaN(at(v).getTime())) return `${name}: falta la fecha o la hora.`;
   return '';
+}
+
+// Things worth fixing that do not stop the upload.
+function advice(v) {
+  const tips = [];
+  if (v.title.length > 70) tips.push('El título pasa los 70 caracteres y en el celular se corta.');
+  if (v.time === LONG_TIME && !v.thumbnail && !v.thumbFile) tips.push('Le falta miniatura.');
+  if (!v.description.trim()) tips.push('Le falta descripción.');
+  return tips.join(' ');
+}
+
+async function preview(v, button) {
+  if (v.playing) { v.playing = null; return render(); }
+  button.disabled = true;
+  try {
+    v.blob ||= v.videoFile || await fetchVideo(v, (p) => { button.textContent = `Cargando ${Math.round(p * 100)} %`; });
+    v.playing = URL.createObjectURL(v.blob);
+    render();
+  } catch (e) { button.textContent = e.message; }
 }
 
 // Understands the publishing kits: "Título: ..." followed by the description.
@@ -429,6 +470,7 @@ function paintState(v) {
   row.dataset.state = v.state;
   row.classList.toggle('off', !v.include && v.state === 'ready');
   row.style.setProperty('--p', v.p);
+  document.title = v.state === 'active' ? `${Math.round(v.p * 100)} % · ${config.channelName}` : `Panel de ${config.channelName}`;
   const box = row.querySelector('.state');
   box.textContent = stateText(v);
   if (v.videoId && v.state !== 'active') {
@@ -463,7 +505,11 @@ function buildRow(v) {
     const edit = el('button', { className: 'link', type: 'button', textContent: v.open ? 'Cerrar' : 'Editar' });
     edit.setAttribute('aria-expanded', String(Boolean(v.open)));
     edit.onclick = () => { v.open = !v.open; render(); document.querySelector(`[data-key="${v.key}"] .link`)?.focus(); };
-    const tools = el('div', { className: 'tools' }, el('label', {}, check, 'Subir este'), edit);
+    const watch = el('button', { className: 'link', type: 'button', textContent: v.playing ? 'Cerrar video' : 'Ver antes' });
+    watch.onclick = () => preview(v, watch);
+    const tools = el('div', { className: 'tools' }, el('label', {}, check, 'Subir este'), edit, watch);
+    const tips = validate(v) || advice(v);
+    if (tips) body.append(el('p', { className: 'tips', textContent: tips }));
     if (v.videoFile) {
       const remove = el('button', { className: 'link', type: 'button', textContent: 'Quitar' });
       remove.onclick = () => { videos = videos.filter((x) => x !== v); render(); };
@@ -472,6 +518,7 @@ function buildRow(v) {
     body.append(tools);
   }
   row.append(el('div', { className: 'date' }, el('span', { className: 'day' }), el('span', { className: 'when' })), img, body);
+  if (v.playing && !locked) row.append(el('video', { className: 'player', src: v.playing, controls: true, playsInline: true }));
   if (v.open && !locked) row.append(buildEditor(v, title, img));
   return row;
 }
@@ -521,7 +568,7 @@ function renderLead() {
   const first = pending().filter((v) => v.mode === 'schedule').sort((a, b) => at(a) - at(b))[0];
   const extra = c && n ? ' También se cambia la miniatura del video largo.' : '';
   $('subline').textContent = busy ? '' : first && !Number.isNaN(at(first).getTime()) ? `${n === 1 ? 'Sale' : 'El primero sale'} ${spanishDate(at(first))} a las ${first.time}.${extra}`
-    : n ? extra.trim() : c ? 'Aprieta y queda puesta en el video.' : finished ? 'YouTube los publica solo a su hora. Más abajo puedes compartir y ver las visitas.' : 'Agrega un video o espera la próxima tanda.';
+    : n ? extra.trim() : c ? 'Aprieta y queda puesta en el video.' : finished ? 'YouTube los publica solo a su hora.' : 'Agrega un video o espera la próxima tanda.';
   const button = $('uploadAll'), upload = n ? `Subir ${plural(n)}` : '';
   button.textContent = busy ? 'Trabajando' : n && c ? `${upload} y cambiar miniatura` : upload || (c ? 'Cambiar miniatura' : 'Subir');
   button.hidden = !busy && !n && !c;
@@ -533,47 +580,22 @@ function render() {
   videos.forEach(paintState);
   $('drop').hidden = busy;
   renderLead();
-}
-
-function renderScheduled() {
-  $('scheduledBox').hidden = !scheduled.length;
-  $('scheduled').replaceChildren(...scheduled.map((s) => {
-    const when = `${s.when.toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric', month: 'short' })} · ${pad(s.when.getHours())}:${pad(s.when.getMinutes())}`;
-    return el('li', {}, el('time', { dateTime: s.when.toISOString(), textContent: when }),
-      el('a', { href: `https://studio.youtube.com/video/${s.id}/edit`, target: '_blank', rel: 'noopener', textContent: s.title }));
-  }));
+  const online = channelVideos.length > 0;
+  $('connect').textContent = connecting ? 'Conectando' : online ? 'Actualizar' : 'Conectar';
+  $('connect').disabled = busy || connecting || !tokenClient;
+  panel?.render();
 }
 
 // ---------- delete scheduled videos
-// Deleting needs a wider permission, so it is requested only when the delete button is pressed and never stored.
-const DELETE_SCOPE = 'https://www.googleapis.com/auth/youtube';
-
-function askDeleteToken() {
-  const clientId = config.clientId || store.get('clientId');
-  if (!clientId || !window.google?.accounts?.oauth2) return Promise.reject(new UserError('Google todavía está cargando. Prueba de nuevo en unos segundos.'));
-  return new Promise((resolve, reject) => {
-    google.accounts.oauth2.initTokenClient({
-      client_id: clientId, scope: DELETE_SCOPE,
-      callback: (res) => (res.error || !google.accounts.oauth2.hasGrantedAllScopes(res, DELETE_SCOPE)
-        ? reject(new UserError('Google no dio el permiso para borrar. No se borró nada.')) : resolve(res.access_token)),
-      error_callback: (err) => reject(new UserError(err.type === 'popup_failed_to_open'
-        ? 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes para esta página.'
-        : 'Se cerró la ventana de Google antes de terminar. No se borró nada.')),
-    }).requestAccessToken({ prompt: '' });
-  });
-}
-
-async function removeOne(r, headers) {
-  const res = await fetch(`${API}/videos?part=status&id=${r.id}`, { headers });
-  if (!res.ok) throw apiError(res.status, await res.text());
-  const video = (await res.json()).items?.[0];
+async function removeOne(r) {
+  const video = (await api(`videos?part=status&id=${r.id}`)).items?.[0];
   if (!video) { r.state = 'done'; r.note = 'Ya no está en el canal'; return; }
   // Only touches videos that are still waiting for their date.
   if (!(new Date(video.status.publishAt || 0) > new Date())) { r.state = 'skipped'; r.note = 'No se borró: ya no está programado'; return; }
-  const gone = await fetch(`${API}/videos?id=${r.id}`, { method: 'DELETE', headers });
-  if (!gone.ok) throw apiError(gone.status, await gone.text());
+  await api(`videos?id=${r.id}`, { method: 'DELETE' });
   r.state = 'done'; r.note = 'Borrado';
-  scheduled = scheduled.filter((s) => s.id !== r.id);
+  channelVideos = channelVideos.filter((v) => v.id !== r.id);
+  refreshSchedule();
 }
 
 async function removeAll() {
@@ -584,18 +606,16 @@ async function removeAll() {
   renderRemovals();
   let failed = '';
   try {
-    const headers = { Authorization: `Bearer ${await askDeleteToken()}` };
-    const mine = await fetch(`${API}/channels?part=snippet&mine=true`, { headers });
-    if (!mine.ok) throw apiError(mine.status, await mine.text());
-    const channel = (await mine.json()).items?.[0];
-    if (config.channelId && channel?.id !== config.channelId) throw new UserError(`Esa cuenta no es la de ${config.channelName}. No se borró nada.`);
+    await getToken();
+    const owner = (await api('channels?part=snippet&mine=true')).items?.[0];
+    if (config.channelId && owner?.id !== config.channelId) throw new UserError(`Esa cuenta no es la de ${config.channelName}. No se borró nada.`);
     for (const r of list) {
       $('removeStatus').textContent = 'Borrando';
-      try { await removeOne(r, headers); } catch (e) { r.state = 'error'; r.note = e.message; failed = 'Alguno no se pudo borrar. Aprieta para reintentar.'; }
+      try { await removeOne(r); } catch (e) { r.state = 'error'; r.note = e.message; failed = 'Alguno no se pudo borrar. Aprieta para reintentar.'; }
       renderRemovals();
     }
     $('removeStatus').textContent = failed || 'Listo';
-    renderScheduled();
+    panel.renderCalendar();
   } catch (e) {
     $('removeStatus').textContent = e.message;
   } finally {
@@ -605,7 +625,7 @@ async function removeAll() {
 }
 
 function renderRemovals() {
-  $('removeBox').hidden = !removals.length;
+  $('removeBox').hidden = !removalsChecked || !removals.length;
   const n = removals.filter((r) => r.include && r.state !== 'done' && r.state !== 'skipped').length;
   $('removeAll').disabled = removing || !n;
   $('removeAll').textContent = removing ? 'Borrando' : n ? `Borrar ${n === 1 ? '1 video' : `${n} videos`}` : 'Nada por borrar';
@@ -617,72 +637,15 @@ function renderRemovals() {
   }));
 }
 
-// ---------- after publishing: thumbnail, share, related links and views
-const idOf = (title) => uploadedTitles.get(normalize(title));
-
+// ---------- connect without uploading
 async function connect() {
   if (busy || connecting) return;
   connecting = true;
-  $('manageStatus').textContent = 'Conectando con YouTube';
-  renderManage();
-  try { await getToken(); await loadChannel(); $('manageStatus').textContent = ''; }
-  catch (e) { $('manageStatus').textContent = e.message; }
-  finally { connecting = false; renderManage(); }
-}
-
-async function copy(text, button) {
-  const before = button.textContent;
-  try { await navigator.clipboard.writeText(text); button.textContent = 'Copiado'; }
-  catch { button.textContent = 'No se pudo copiar'; }
-  setTimeout(() => { button.textContent = before; }, 1600);
-}
-
-async function shareVideo(button) {
-  const url = `https://youtu.be/${idOf(share.title)}`;
-  if (!navigator.share) return copy(`${share.text} ${url}`, button);
-  try { await navigator.share({ title: share.title, text: share.text, url }); } catch { /* closed without sharing */ }
-}
-
-const linkOut = (href, textContent) => el('a', { className: 'ghost', href, textContent, target: '_blank', rel: 'noopener' });
-const action = (textContent, onclick, className = 'ghost') => el('button', { type: 'button', className, textContent, onclick, disabled: busy || connecting });
-const job = (title, note, ...controls) => el('li', {}, el('div', {}, el('b', { textContent: title }), el('small', { textContent: note })), el('div', { className: 'controls' }, ...controls));
-
-function renderManage() {
-  const rows = [], online = Boolean(channelVideos.length);
-  for (const c of changes) {
-    const again = action('Cambiar de nuevo', () => { c.state = 'ready'; c.note = ''; renderManage(); renderLead(); }, 'link');
-    const row = job('Miniatura nueva', c.note || (c.state === 'done' ? 'Ya la cambiaste.' : 'Se cambia con el botón de arriba.'), ...(c.state === 'done' ? [again] : []));
-    row.dataset.state = c.state;
-    row.prepend(el('img', { src: c.thumbnail, alt: 'Miniatura nueva' }));
-    row.classList.add('pictured');
-    rows.push(row);
-  }
-  if (share) rows.push(idOf(share.title)
-    ? job('Compartir el video', 'Mándalo por WhatsApp, historias o donde quieras.', action(navigator.share ? 'Compartir' : 'Copiar enlace', (e) => shareVideo(e.currentTarget)))
-    : job('Compartir el video', 'Conéctate una vez para tener el enlace.', action('Conectar', connect)));
-  for (const title of links?.shorts || []) {
-    const id = idOf(title), key = `linked:${title}`, done = store.get(key) === 'done';
-    const check = el('input', { type: 'checkbox', checked: done, onchange: (e) => { store.set(key, e.target.checked ? 'done' : ''); renderManage(); } });
-    const controls = !id ? [] : [linkOut(`https://studio.youtube.com/video/${id}/edit`, 'Abrir en Studio'), el('label', {}, check, 'Ya lo enlacé')];
-    const row = job(`Enlazar: ${title}`, done ? 'Listo.' : id ? `En Studio, baja hasta "Video relacionado" y elige "${links.to}".` : online ? 'Aparece cuando el short esté subido.' : 'Conéctate para ver el atajo.', ...controls);
-    row.classList.toggle('finished', done);
-    rows.push(row);
-  }
-  $('jobs').replaceChildren(...rows);
-  $('manageBox').hidden = !rows.length;
-
-  const live = channelVideos.filter((v) => v.status.privacyStatus === 'public')
-    .sort((a, b) => new Date(b.snippet.publishedAt) - new Date(a.snippet.publishedAt)).slice(0, 8);
-  const top = Math.max(1, ...live.map((v) => Number(v.statistics?.viewCount || 0)));
-  $('connect').textContent = connecting ? 'Conectando' : online ? 'Actualizar' : 'Ver las visitas';
-  $('connect').disabled = busy || connecting || !tokenClient;
-  $('views').replaceChildren(...live.map((v) => {
-    const n = Number(v.statistics?.viewCount || 0);
-    const row = el('li', {}, el('span', { className: 'number', textContent: n.toLocaleString('es-CL') }),
-      el('span', {}, el('b', { textContent: v.snippet.title }), el('a', { href: `https://studio.youtube.com/video/${v.id}/analytics/tab-reach_viewers/period-default`, target: '_blank', rel: 'noopener', textContent: 'Impresiones y clics' })));
-    row.style.setProperty('--share', n / top);
-    return row;
-  }));
+  say('Conectando con YouTube');
+  render();
+  try { await getToken(); await loadChannel(); say(''); }
+  catch (e) { say(e.message, true); }
+  finally { connecting = false; render(); }
 }
 
 // ---------- start
@@ -708,17 +671,20 @@ $('setupForm').onsubmit = (e) => {
 const load = (file) => fetch(`${file}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(file))));
 try {
   config = await load('config.json');
-  const queue = await load('queue.json');
+  queue = await load('queue.json');
   videos = queue.videos.map(blank);
   removals = (queue.remove || []).map((r) => ({ ...r, include: true, state: 'ready' }));
   renderRemovals();
   changes = (queue.changes || []).map((c) => ({ ...c, state: store.get(`thumb:${c.thumbnail}`) === 'done' ? 'done' : 'ready', note: '' }));
-  links = queue.links || null;
-  share = queue.share || null;
   try { uploadedTitles = new Map(JSON.parse(store.get('ids') || '[]')); } catch { /* start without saved ids */ }
+  panel = createPanel({
+    $, el, api, store, UserError, isoDay, pad, spanishDate, normalize, apiError, at, getToken, refreshSchedule,
+    isBusy: () => busy || connecting, ids: () => uploadedTitles, channel: () => channel, channelVideos: () => channelVideos,
+    queued: () => videos.filter((v) => v.include), queue: () => queue, changes: () => changes, plan: () => config.plan,
+    clientId: () => config.clientId || store.get('clientId'),
+  });
   fixDates();
   setupToken();
   render();
-  renderManage();
 } catch { say('No pude cargar la lista de videos. Recarga la página.', true); render(); }
-try { await gsiReady(); setupToken(); render(); renderManage(); } catch (e) { say(e.message, true); }
+try { await gsiReady(); setupToken(); render(); } catch (e) { say(e.message, true); }
