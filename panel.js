@@ -230,7 +230,7 @@ export function createPanel(ctx) {
     } else out.push('', 'Retención y origen: sin activar.');
     const next = entries().filter((e) => e.state !== 'live');
     out.push('', 'PROGRAMADOS', ...(next.length ? next.map((e) => `${isoDay(e.when)} ${clock(e.when)} | ${kindName[e.kind]} | ${e.title}${e.state === 'queue' ? ' (por subir)' : ''}`) : ['ninguno']));
-    const talk = S.threads.slice(0, 20);
+    const talk = S.threads.filter((t) => Date.now() - new Date(t.when) < 30 * DAY).slice(0, 20);
     out.push('', 'COMENTARIOS RECIENTES', ...(talk.length ? talk.map((t) => `${t.answered ? 'respondido' : 'sin responder'} | ${t.video} | ${t.text.replace(/\s+/g, ' ').slice(0, 240)}`) : ['ninguno']));
     return out.join('\n');
   }
@@ -252,11 +252,13 @@ export function createPanel(ctx) {
   }
 
   function renderComments() {
-    const people = S.threads.filter((t) => !t.own), waiting = people.filter((t) => !t.answered);
+    // Old threads stay readable but are not counted as pending.
+    const recent = (t) => Date.now() - new Date(t.when) < 30 * DAY;
+    const people = S.threads.filter((t) => !t.own), waiting = people.filter((t) => !t.answered && recent(t));
     $('badge').textContent = waiting.length || '';
     $('comHead').textContent = !S.loaded ? 'Comentarios' : waiting.length ? `${waiting.length} sin responder` : people.length ? 'Todo respondido' : 'Sin comentarios aún';
     $('comSub').textContent = !S.loaded ? 'Inicia sesión para leerlos y responder desde aquí.' : S.commentsError || (waiting.length ? 'Responder durante las primeras horas anima a que otros escriban.' : '');
-    $('comments').replaceChildren(...[...waiting, ...people.filter((t) => t.answered)].map((t) => {
+    $('comments').replaceChildren(...[...waiting, ...people.filter((t) => !waiting.includes(t))].map((t) => {
       const box = el('li', { className: t.answered ? 'answered' : '' }, el('p', { className: 'who', textContent: `${t.author}, ${ago(t.when)} en "${t.video}"` }), el('p', { className: 'said', textContent: t.text }),
         ...t.replies.map((r) => el('p', { className: 'reply', textContent: `${r.mine ? 'Tú' : r.author}: ${r.text}` })));
       if (t.answered) return box;
