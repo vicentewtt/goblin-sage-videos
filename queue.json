@@ -1,1 +1,80 @@
-{"videos": []}
+{
+ "videos": [
+  {
+   "id": "alcatraz",
+   "title": "El escape de Alcatraz explicado en Minecraft",
+   "description": "En 1962, tres presos desaparecieron de Alcatraz y dejaron cabezas falsas en sus camas. Esta es la historia real, con los archivos y las fotos del FBI, explicada en Minecraft.\n\n¿Tú qué crees? ¿Se ahogaron o siguen conectados?\n\n0:00 La peor isla para aparecer\n0:32 Los cuatro jugadores\n1:21 El taladro casero\n1:53 La base secreta\n2:12 Una balsa de impermeables\n2:44 Las cabezas falsas\n3:00 La noche del escape\n3:46 La mañana siguiente\n4:24 ¿Se ahogaron o lo lograron?\n5:23 La carta de 2013\n5:39 El caso sigue abierto\n\nFuentes:\nFBI: https://www.fbi.gov/history/famous-cases/alcatraz-escape\nOficina Federal de Prisiones: https://www.bop.gov/about/history/alcatraz.jsp\nScience News, simulación de 2014: https://www.sciencenews.org/article/alcatraz-escapees-could-have-made-it-safely-shore\n\nFotos: FBI y Biblioteca del Congreso de Estados Unidos.\nMúsica: \"Secunda\", de Jeremy Soule (The Elder Scrolls V: Skyrim).\nVideo no oficial, sin relación con Mojang ni Microsoft.\n\n#minecraft #alcatraz #historiasreales",
+   "tags": [
+    "alcatraz",
+    "escape de alcatraz",
+    "minecraft",
+    "explicado en minecraft",
+    "fbi",
+    "frank morris",
+    "hermanos anglin",
+    "casos reales",
+    "misterios sin resolver",
+    "documental",
+    "historia"
+   ],
+   "categoryId": "20",
+   "language": "es-419",
+   "video": "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/alcatraz_0.bin",
+   "parts": [
+    "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/alcatraz_0.bin",
+    "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/alcatraz_1.bin",
+    "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/alcatraz_2.bin",
+    "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/alcatraz_3.bin"
+   ],
+   "size": 268532032,
+   "thumbnail": "media/alcatraz.jpg",
+   "preview": "media/alcatraz.jpg",
+   "date": "2026-12-28",
+   "time": "13:00"
+  }
+ ],
+ "remove": [
+  {
+   "id": "xqZ9HIv7q2w",
+   "title": "La historia de MINECRAFT",
+   "date": "2026-12-28",
+   "time": "20:00"
+  },
+  {
+   "id": "gAxcuZVeX-k",
+   "title": "La armadura de caballo que arruinó los videojuegos",
+   "date": "2026-12-29",
+   "time": "20:00"
+  },
+  {
+   "id": "0WZCzU5SrN4",
+   "title": "El tren de Fallout 3 era una PERSONA",
+   "date": "2026-12-30",
+   "time": "20:00"
+  },
+  {
+   "id": "v_d0Jdw29w0",
+   "title": "El misterio de Pie Grande en GTA San Andreas",
+   "date": "2026-12-31",
+   "time": "20:00"
+  },
+  {
+   "id": "3fDN0neOvxE",
+   "title": "Capcom botó este juego. Hoy es RED DEAD REDEMPTION",
+   "date": "2027-01-01",
+   "time": "20:00"
+  },
+  {
+   "id": "N5Llel20cZE",
+   "title": "La abeja que casi rompe SKYRIM",
+   "date": "2027-01-02",
+   "time": "20:00"
+  },
+  {
+   "id": "kyTEYJbf4z4",
+   "title": "Este juego raro SALVÓ a Bethesda",
+   "date": "2027-01-03",
+   "time": "20:00"
+  }
+ ]
+}

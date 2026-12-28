@@ -6,6 +6,7 @@ const LONG_TIME = '20:00', SHORT_TIME = '19:30';
 const $ = (id) => document.getElementById(id);
 
 let config = {}, videos = [], scheduled = [], uploadedTitles = new Map();
+let removals = [], removing = false;
 let token = null, tokenExpires = 0, tokenClient = null, busy = false, seq = 0;
 
 const store = {
@@ -160,6 +161,16 @@ function fetchBlob(url, onProgress) {
   });
 }
 
+// Big videos are stored in pieces; joins them back in order.
+async function fetchVideo(v, onProgress) {
+  if (!v.parts) return fetchBlob(v.video, onProgress);
+  const blobs = [];
+  for (const [i, url] of v.parts.entries()) blobs.push(await fetchBlob(url, (p) => onProgress((i + p) / v.parts.length)));
+  const whole = new Blob(blobs, { type: 'video/mp4' });
+  if (v.size && whole.size !== v.size) throw new UserError('El video llegó incompleto. Aprieta para reintentar.');
+  return whole;
+}
+
 function put(url, blob, from, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -234,7 +245,7 @@ async function uploadOne(v) {
     let blob = v.videoFile;
     if (!blob) {
       setState(v, 'active', 'Trayendo el video');
-      blob = await fetchBlob(v.video, (p) => { v.p = p * 0.2; setState(v, 'active', `Trayendo el video ${Math.round(p * 100)} %`); });
+      blob = await fetchVideo(v, (p) => { v.p = p * 0.2; setState(v, 'active', `Trayendo el video ${Math.round(p * 100)} %`); });
     }
     const base = v.videoFile ? 0 : 0.2;
     const result = await sendVideo(v, blob, (p) => {
@@ -507,7 +518,81 @@ function renderScheduled() {
   }));
 }
 
+// ---------- delete scheduled videos
+// Deleting needs a wider permission, so it is requested only when the delete button is pressed and never stored.
+const DELETE_SCOPE = 'https://www.googleapis.com/auth/youtube';
+
+function askDeleteToken() {
+  const clientId = config.clientId || store.get('clientId');
+  if (!clientId || !window.google?.accounts?.oauth2) return Promise.reject(new UserError('Google todavía está cargando. Prueba de nuevo en unos segundos.'));
+  return new Promise((resolve, reject) => {
+    google.accounts.oauth2.initTokenClient({
+      client_id: clientId, scope: DELETE_SCOPE,
+      callback: (res) => (res.error || !google.accounts.oauth2.hasGrantedAllScopes(res, DELETE_SCOPE)
+        ? reject(new UserError('Google no dio el permiso para borrar. No se borró nada.')) : resolve(res.access_token)),
+      error_callback: (err) => reject(new UserError(err.type === 'popup_failed_to_open'
+        ? 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes para esta página.'
+        : 'Se cerró la ventana de Google antes de terminar. No se borró nada.')),
+    }).requestAccessToken({ prompt: '' });
+  });
+}
+
+async function removeOne(r, headers) {
+  const res = await fetch(`${API}/videos?part=status&id=${r.id}`, { headers });
+  if (!res.ok) throw apiError(res.status, await res.text());
+  const video = (await res.json()).items?.[0];
+  if (!video) { r.state = 'done'; r.note = 'Ya no está en el canal'; return; }
+  // Only touches videos that are still waiting for their date.
+  if (!(new Date(video.status.publishAt || 0) > new Date())) { r.state = 'skipped'; r.note = 'No se borró: ya no está programado'; return; }
+  const gone = await fetch(`${API}/videos?id=${r.id}`, { method: 'DELETE', headers });
+  if (!gone.ok) throw apiError(gone.status, await gone.text());
+  r.state = 'done'; r.note = 'Borrado';
+  scheduled = scheduled.filter((s) => s.id !== r.id);
+}
+
+async function removeAll() {
+  const list = removals.filter((r) => r.include && r.state !== 'done');
+  if (removing || !list.length) return;
+  removing = true;
+  $('removeStatus').textContent = 'Conectando con YouTube';
+  renderRemovals();
+  let failed = '';
+  try {
+    const headers = { Authorization: `Bearer ${await askDeleteToken()}` };
+    const mine = await fetch(`${API}/channels?part=snippet&mine=true`, { headers });
+    if (!mine.ok) throw apiError(mine.status, await mine.text());
+    const channel = (await mine.json()).items?.[0];
+    if (config.channelId && channel?.id !== config.channelId) throw new UserError(`Esa cuenta no es la de ${config.channelName}. No se borró nada.`);
+    for (const r of list) {
+      $('removeStatus').textContent = 'Borrando';
+      try { await removeOne(r, headers); } catch (e) { r.state = 'error'; r.note = e.message; failed = 'Alguno no se pudo borrar. Aprieta para reintentar.'; }
+      renderRemovals();
+    }
+    $('removeStatus').textContent = failed || 'Listo';
+    renderScheduled();
+  } catch (e) {
+    $('removeStatus').textContent = e.message;
+  } finally {
+    removing = false;
+    renderRemovals();
+  }
+}
+
+function renderRemovals() {
+  $('removeBox').hidden = !removals.length;
+  const n = removals.filter((r) => r.include && r.state !== 'done' && r.state !== 'skipped').length;
+  $('removeAll').disabled = removing || !n;
+  $('removeAll').textContent = removing ? 'Borrando' : n ? `Borrar ${n === 1 ? '1 video' : `${n} videos`}` : 'Nada por borrar';
+  $('remove').replaceChildren(...removals.map((r) => {
+    const d = at(r), closed = removing || r.state === 'done' || r.state === 'skipped';
+    const box = el('input', { type: 'checkbox', checked: r.include && r.state !== 'skipped', disabled: closed, onchange: (e) => { r.include = e.target.checked; renderRemovals(); } });
+    return el('li', { className: r.state === 'done' ? 'gone' : '' }, el('label', {}, box, el('span', {}, el('b', { textContent: r.title }),
+      el('small', { textContent: r.note || `Programado para el ${d.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })} a las ${r.time}` }))));
+  }));
+}
+
 // ---------- start
+$('removeAll').onclick = removeAll;
 $('uploadAll').onclick = uploadAll;
 $('files').onchange = (e) => { addFiles(e.target.files); e.target.value = ''; };
 for (const type of ['dragenter', 'dragover']) addEventListener(type, (e) => { e.preventDefault(); $('drop').classList.add('over'); });
@@ -530,6 +615,8 @@ try {
   config = await load('config.json');
   const queue = await load('queue.json');
   videos = queue.videos.map(blank);
+  removals = (queue.remove || []).map((r) => ({ ...r, include: true, state: 'ready' }));
+  renderRemovals();
   fixDates();
   setupToken();
   render();

@@ -84,3 +84,15 @@ fieldset { border:0; margin:0; padding:0; min-width:0; display:contents; }
   .scheduled time, .scheduled a { grid-column:1 / -1; }
 }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+
+/* scheduled videos waiting to be deleted */
+.removeBox { margin-top: 64px; }
+.remove { list-style: none; margin: 24px 0; padding: 0; border-top: 2px solid #000; }
+.remove li { border-bottom: 1px solid #000; }
+.remove label { display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; cursor: pointer; }
+.remove input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: #000; flex: none; }
+.remove b { display: block; font-weight: 700; }
+.remove small { display: block; margin-top: 4px; font-size: 14px; color: #616161; }
+.remove .gone b { text-decoration: line-through; color: #757575; }
+.danger { font: inherit; font-weight: 700; padding: 16px 32px; min-height: 48px; background: #fff; color: #b3001b; border: 2px solid #b3001b; cursor: pointer; }
+.danger:disabled { color: #757575; border-color: #bdbdbd; cursor: default; }

@@ -48,6 +48,14 @@
     <span><b>Agregar otros videos</b><br>Elige o arrastra el video y su miniatura con el mismo nombre.</span>
   </label>
 
+  <section id="removeBox" class="removeBox" hidden>
+    <h2>Videos largos programados, por borrar</h2>
+    <p>Se borran del canal para siempre. Desmarca el que quieras conservar.</p>
+    <ul id="remove" class="remove"></ul>
+    <button id="removeAll" class="danger" disabled>Borrar</button>
+    <p id="removeStatus" class="status" role="status" aria-live="polite"></p>
+  </section>
+
   <section id="scheduledBox" hidden>
     <h2>Ya programados en el canal</h2>
     <ul id="scheduled" class="scheduled"></ul>
