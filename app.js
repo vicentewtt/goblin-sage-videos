@@ -1,6 +1,6 @@
 // Uploads the prepared queue (queue.json) and any local files to YouTube, straight from the browser.
-import { createPanel } from './panel.js?v=11';
-const VERSION = 11; // same number as config.json and the ?v= marks
+import { createPanel } from './panel.js?v=12';
+const VERSION = 12; // same number as config.json and the ?v= marks
 const API = 'https://www.googleapis.com/youtube/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/youtube/v3';
 // One permission for everything the page does; stats are optional.
@@ -739,7 +739,7 @@ try {
   try { uploadedTitles = new Map(JSON.parse(store.get('ids') || '[]')); } catch { /* start without saved ids */ }
   markUploaded();
   panel = createPanel({
-    $, el, api, store, UserError, isoDay, pad, spanishDate, normalize, apiError, at, getToken, refreshSchedule,
+    $, el, api, store, UserError, isoDay, pad, spanishDate, normalize, apiError, at, getToken, refreshSchedule, say, renderAll: () => render(),
     isBusy: () => busy || connecting, ids: () => uploadedTitles, channel: () => channel, channelVideos: () => channelVideos,
     queued: () => videos.filter((v) => v.include), queue: () => queue, changes: () => changes, plan: () => config.plan,
     clientId: () => config.clientId || store.get('clientId'),

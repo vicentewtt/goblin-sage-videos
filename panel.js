@@ -107,6 +107,57 @@ export function createPanel(ctx) {
     $('calendar').replaceChildren(...cells);
   }
 
+  async function setDate(video, when) {
+    const old = video.status;
+    const res = await api('videos?part=status', { method: 'PUT', body: { id: video.id, status: {
+      privacyStatus: 'private', publishAt: when.toISOString(), license: old.license, embeddable: old.embeddable,
+      publicStatsViewable: old.publicStatsViewable, selfDeclaredMadeForKids: old.selfDeclaredMadeForKids ?? false, containsSyntheticMedia: old.containsSyntheticMedia ?? false } } });
+    // Trust what YouTube stored, not what was asked for.
+    if (!res.status?.publishAt) throw new UserError('YouTube no guardó la fecha. Revísalo en Studio.');
+    video.status = res.status;
+  }
+
+  // New order for the scheduled shorts: one per day, from the first free day.
+  function orderPlan() {
+    const rule = ctx.queue().order;
+    if (!rule || !S.loaded || store.get(`order:${rule.id}`) === 'done') return [];
+    const waiting = (v) => v.status.publishAt && new Date(v.status.publishAt) > new Date();
+    const list = rule.titles.map((t) => ctx.channelVideos().find((v) => normalize(v.snippet.title) === normalize(t))).filter((v) => v && waiting(v));
+    const others = entries().filter((e) => !list.includes(e.video)), plan = [];
+    let day = new Date();
+    for (const video of list) {
+      for (;; day = addDays(day, 1)) {
+        const when = new Date(`${isoDay(day)}T${rule.time}:00`);
+        if (when > Date.now() + 15 * 60e3 && !others.some((e) => e.kind === 'short' && isoDay(e.when) === isoDay(day))) { plan.push({ video, when }); break; }
+      }
+      day = addDays(day, 1);
+    }
+    return plan;
+  }
+
+  const misplaced = (plan) => plan.filter((x) => Math.abs(new Date(x.video.status.publishAt) - x.when) > 60e3);
+
+  async function applyOrder() {
+    const plan = orderPlan(), todo = misplaced(plan);
+    S.orderBusy = true;
+    let done = 0;
+    try {
+      await ctx.getToken();
+      for (const x of todo) {
+        S.orderNote = `Cambiando ${++done} de ${todo.length}`;
+        renderJobs();
+        await setDate(x.video, x.when);
+      }
+      S.orderNote = '';
+      // Offered once: later changes by hand are respected.
+      store.set(`order:${ctx.queue().order.id}`, 'done');
+      ctx.say('Fechas cambiadas. Míralas en Calendario.');
+    } catch (e) { S.orderNote = `${message(e).replace(/\.?$/, '.')} Aprieta de nuevo para seguir con los que faltan.`; }
+    S.orderBusy = false;
+    ctx.refreshSchedule();
+    ctx.renderAll();
+  }
+
   function buildMove(e) {
     const date = el('input', { type: 'date', value: isoDay(e.when) }), time = el('input', { type: 'time', value: clock(e.when) });
     const note = el('p', { className: 'status', textContent: S.moveNote || '' });
@@ -120,13 +171,7 @@ export function createPanel(ctx) {
       note.textContent = 'Guardando';
       try {
         await ctx.getToken();
-        const old = e.video.status;
-        const res = await api('videos?part=status', { method: 'PUT', body: { id: e.video.id, status: {
-          privacyStatus: 'private', publishAt: when.toISOString(), license: old.license, embeddable: old.embeddable,
-          publicStatsViewable: old.publicStatsViewable, selfDeclaredMadeForKids: old.selfDeclaredMadeForKids ?? false, containsSyntheticMedia: old.containsSyntheticMedia ?? false } } });
-        // Trust what YouTube stored, not what was asked for.
-        if (!res.status?.publishAt) throw new UserError('YouTube no guardó la fecha. Revísalo en Studio.');
-        e.video.status = res.status;
+        await setDate(e.video, when);
         S.open = null;
         ctx.refreshSchedule();
         renderCalendar();
@@ -359,6 +404,15 @@ export function createPanel(ctx) {
         if (!navigator.share) { copy(`${q.share.text} ${url}`, e.currentTarget); setTimeout(finish, 2000); return; }
         try { await navigator.share({ title: q.share.title, text: q.share.text, url }); finish(); } catch { /* closed without sharing */ }
       })));
+    }
+    const plan = orderPlan(), moves = misplaced(plan).length;
+    if (moves) {
+      const go = button(S.orderBusy ? 'Cambiando' : `Cambiar ${moves === 1 ? '1 fecha' : `${moves} fechas`}`, applyOrder);
+      go.disabled = S.orderBusy || ctx.isBusy();
+      const row = job('Nuevo orden de los shorts', S.orderNote || q.order.note, go);
+      row.classList.add('ordered');
+      row.append(el('ol', { className: 'plan' }, ...plan.map((x) => el('li', {}, el('time', { dateTime: x.when.toISOString(), textContent: x.when.toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric', month: 'short' }) }), el('span', { textContent: x.video.snippet.title.replace(/\s*#\S+/g, '') })))));
+      rows.unshift(row);
     }
     const missing = (S.lists || []).reduce((n, l) => n + l.missing.length, 0);
     if (missing || S.listNote) {

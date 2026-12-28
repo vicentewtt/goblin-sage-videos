@@ -67,5 +67,28 @@
    "description": "Historias de mundos con una regla rara, hechas en Minecraft.",
    "match": "^en este mundo"
   }
- ]
+ ],
+ "order": {
+  "id": "2026-12-28",
+  "time": "19:30",
+  "note": "Primero los cinco de \"En este mundo\", después los de juegos. Uno por día, a las 19:30.",
+  "titles": [
+   "En este mundo, si prometes algo, no puedes dormir #minecraft #shorts",
+   "En este mundo, la nariz te crece por metiche #minecraft #shorts",
+   "En este mundo, si te olvidan, te vuelves transparente #minecraft #shorts",
+   "En este mundo, el sol no sale hasta que se ríe #minecraft #shorts",
+   "En este mundo, tu sombra se atreve más que tú #minecraft #shorts",
+   "La historia de GTA San Andreas contada en Minecraft",
+   "La historia de GTA Vice City contada en Minecraft",
+   "La historia de Red Dead Redemption contada en Minecraft",
+   "La historia de The Last of Us contada en Minecraft",
+   "La historia de God of War contada en Minecraft",
+   "La historia de Silent Hill 2 contada en Minecraft",
+   "La historia de BioShock contada en Minecraft",
+   "La historia de SkyBlock",
+   "4 trucos de Minecraft que deberías estar usando",
+   "El grito más triste de Minecraft lo hizo un gato",
+   "Caminó 14 años hasta el fin del mundo de Minecraft"
+  ]
+ }
 }

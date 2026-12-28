@@ -120,6 +120,10 @@ a.link { display:inline-flex; align-items:center; color:inherit; }
 .account img { width:40px; height:40px; object-fit:cover; background:#eee; }
 .account p { margin:0; flex:1 1 200px; }
 
+.plan { grid-column:1 / -1; list-style:none; margin:8px 0 0; padding:0; columns:2; column-gap:32px; font-size:15px; }
+.jobs .plan li { display:grid; grid-template-columns:96px minmax(0, 1fr); gap:8px; padding-block:6px; border-top:0; break-inside:avoid; align-items:baseline; }
+.plan time { color:var(--soft); }
+
 /* calendar */
 .calendar { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); border-top:2px solid var(--ink); }
 .day-cell { min-height:136px; padding:8px 16px 16px 0; border-bottom:1px solid var(--line); min-width:0; }
@@ -168,6 +172,8 @@ button.event:hover, button.event[aria-expanded=true] { background:#f5f5f5; }
 
 @media (max-width:860px) { .columns { grid-template-columns:1fr; gap:32px; } }
 @media (max-width:720px) {
+  .plan { columns:1; }
+  .jobs .plan li { grid-template-columns:96px minmax(0, 1fr); }
   body { padding-bottom:calc(80px + env(safe-area-inset-bottom)); }
   .top, main { padding-inline:16px; }
   .top { justify-content:space-between; }
