@@ -343,18 +343,19 @@ export function createPanel(ctx) {
   function renderJobs() {
     const rows = [], q = ctx.queue();
     for (const c of ctx.changes()) {
-      if (c.state === 'done' && !c.note) continue;
+      if (c.state === 'done') continue;
       const row = job(`Miniatura nueva: ${c.title}`, c.note || 'Se cambia con el botón de arriba.');
       row.dataset.state = c.state;
       row.classList.add('pictured');
       row.prepend(el('img', { src: c.thumbnail, alt: '' }));
       rows.push(row);
     }
-    if (q.share && idOf(q.share.title)) {
-      const url = `https://youtu.be/${idOf(q.share.title)}`;
+    const shared = `shared:${q.share?.title}`;
+    if (q.share && idOf(q.share.title) && store.get(shared) !== 'done') {
+      const url = `https://youtu.be/${idOf(q.share.title)}`, finish = () => { store.set(shared, 'done'); renderJobs(); };
       rows.push(job(`Compartir: ${q.share.title}`, 'Mándalo por WhatsApp, historias o donde quieras.', button(navigator.share ? 'Compartir' : 'Copiar enlace', async (e) => {
-        if (!navigator.share) return copy(`${q.share.text} ${url}`, e.currentTarget);
-        try { await navigator.share({ title: q.share.title, text: q.share.text, url }); } catch { /* closed without sharing */ }
+        if (!navigator.share) { copy(`${q.share.text} ${url}`, e.currentTarget); setTimeout(finish, 2000); return; }
+        try { await navigator.share({ title: q.share.title, text: q.share.text, url }); finish(); } catch { /* closed without sharing */ }
       })));
     }
     const missing = (S.lists || []).reduce((n, l) => n + l.missing.length, 0);

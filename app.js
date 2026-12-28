@@ -1,5 +1,5 @@
 // Uploads the prepared queue (queue.json) and any local files to YouTube, straight from the browser.
-import { createPanel } from './panel.js?v=8';
+import { createPanel } from './panel.js?v=9';
 const API = 'https://www.googleapis.com/youtube/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/youtube/v3';
 // One permission for everything the page does; stats are optional.
@@ -149,15 +149,23 @@ async function loadChannel() {
   removals = removals.filter((r) => scheduled.some((s) => s.id === r.id));
   removalsChecked = true;
   renderRemovals();
-  for (const v of videos) {
-    const id = uploadedTitles.get(normalize(v.title));
-    if (id && v.state !== 'done') Object.assign(v, { state: 'exists', videoId: id, include: false, p: 1 });
-  }
+  markUploaded();
   fixDates();
   render();
   // Stats and comments load on their own, so an upload never waits for them.
   panel.refresh();
 }
+
+// Videos already on the channel leave the list; if one was deleted there, it comes back.
+function markUploaded() {
+  for (const v of videos) {
+    const id = uploadedTitles.get(normalize(v.title));
+    if (id && v.state !== 'done') Object.assign(v, { state: 'exists', videoId: id, include: false, p: 1 });
+    else if (!id && v.state === 'exists') Object.assign(v, { state: 'ready', videoId: null, include: true, p: 0 });
+  }
+}
+
+const isUploaded = (v) => v.state === 'done' || v.state === 'exists';
 
 function refreshSchedule() {
   scheduled = channelVideos.filter((v) => v.status.publishAt && new Date(v.status.publishAt) > new Date())
@@ -278,6 +286,7 @@ async function uploadOne(v) {
     });
     v.videoId = result.id;
     uploadedTitles.set(normalize(v.title), result.id);
+    store.set('ids', JSON.stringify([...uploadedTitles]));
     v.note = '';
     if (v.thumbFile || v.thumbnail) {
       setState(v, 'active', 'Poniendo la miniatura');
@@ -562,13 +571,15 @@ function buildEditor(v, titleNode, img) {
 function renderLead() {
   const n = pending().length, finished = videos.filter((v) => v.state === 'done').length;
   const total = n + (busy ? finished : 0), c = pendingChanges().length;
+  const waiting = videos.some((v) => !isUploaded(v));
   const plural = (k) => (k === 1 ? '1 video' : `${k} videos`);
   $('headline').textContent = busy ? (total ? `Subiendo ${plural(total)}` : 'Cambiando la miniatura')
-    : n ? `${plural(n)} ${n === 1 ? 'listo' : 'listos'}` : c ? 'Miniatura nueva lista' : finished ? 'Todo programado' : 'Nada por subir';
+    : n ? `${plural(n)} ${n === 1 ? 'listo' : 'listos'}` : c ? 'Miniatura nueva lista' : waiting ? 'Nada marcado para subir' : 'Todo está subido';
+  const next = scheduled.find((s) => s.when > new Date());
   const first = pending().filter((v) => v.mode === 'schedule').sort((a, b) => at(a) - at(b))[0];
   const extra = c && n ? ' También se cambia la miniatura del video largo.' : '';
   $('subline').textContent = busy ? '' : first && !Number.isNaN(at(first).getTime()) ? `${n === 1 ? 'Sale' : 'El primero sale'} ${spanishDate(at(first))} a las ${first.time}.${extra}`
-    : n ? extra.trim() : c ? 'Aprieta y queda puesta en el video.' : finished ? 'YouTube los publica solo a su hora.' : 'Agrega un video o espera la próxima tanda.';
+    : n ? extra.trim() : c ? 'Aprieta y queda puesta en el video.' : waiting ? 'Marca los videos que quieras subir.' : next ? `El próximo sale ${spanishDate(next.when)} a las ${pad(next.when.getHours())}:${pad(next.when.getMinutes())}: ${next.title}` : 'YouTube publica cada video solo, a su hora.';
   const button = $('uploadAll'), upload = n ? `Subir ${plural(n)}` : '';
   button.textContent = busy ? 'Trabajando' : n && c ? `${upload} y cambiar miniatura` : upload || (c ? 'Cambiar miniatura' : 'Subir');
   button.hidden = !busy && !n && !c;
@@ -576,9 +587,11 @@ function renderLead() {
 }
 
 function render() {
-  $('list').replaceChildren(...videos.map(buildRow));
-  videos.forEach(paintState);
-  $('drop').hidden = busy;
+  // A finished row stays only while the run is going, or when it has something to tell.
+  const shown = videos.filter((v) => busy ? v.state !== 'exists' : !isUploaded(v) || (v.state === 'done' && v.note));
+  $('list').replaceChildren(...shown.map(buildRow));
+  shown.forEach(paintState);
+  $('drop').hidden = busy || !videos.some((v) => !isUploaded(v));
   renderLead();
   const online = channelVideos.length > 0;
   $('connect').textContent = connecting ? 'Conectando' : online ? 'Actualizar' : 'Conectar';
@@ -677,6 +690,7 @@ try {
   renderRemovals();
   changes = (queue.changes || []).map((c) => ({ ...c, state: store.get(`thumb:${c.thumbnail}`) === 'done' ? 'done' : 'ready', note: '' }));
   try { uploadedTitles = new Map(JSON.parse(store.get('ids') || '[]')); } catch { /* start without saved ids */ }
+  markUploaded();
   panel = createPanel({
     $, el, api, store, UserError, isoDay, pad, spanishDate, normalize, apiError, at, getToken, refreshSchedule,
     isBusy: () => busy || connecting, ids: () => uploadedTitles, channel: () => channel, channelVideos: () => channelVideos,
