@@ -96,3 +96,30 @@ fieldset { border:0; margin:0; padding:0; min-width:0; display:contents; }
 .remove .gone b { text-decoration: line-through; color: #757575; }
 .danger { font: inherit; font-weight: 700; padding: 16px 32px; min-height: 48px; background: #fff; color: #b3001b; border: 2px solid #b3001b; cursor: pointer; }
 .danger:disabled { color: #757575; border-color: #bdbdbd; cursor: default; }
+
+/* thumbnail change, share, related links and views */
+.manageBox { padding-block: 48px 32px; border-top: 2px solid var(--ink); }
+.split { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.split h2 { margin: 0; }
+.ghost { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: inherit; }
+.ghost:disabled { color: #757575; border-color: #bdbdbd; background: #fff; cursor: default; }
+.jobs, .views { list-style: none; margin: 16px 0 0; padding: 0; }
+.jobs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; padding-block: 16px; border-top: 1px solid var(--line); }
+.jobs li.pictured { grid-template-columns: 176px minmax(0, 1fr) auto; }
+.jobs img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.jobs b, .views b { display: block; line-height: 1.25; overflow-wrap: anywhere; }
+.jobs small { display: block; margin-top: 4px; font-size: 15px; color: var(--soft); max-width: 60ch; }
+.jobs li[data-state=error] small { color: var(--red); }
+.jobs li.finished b { color: var(--soft); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.controls label { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
+.controls input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+.views li { position: relative; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: baseline; padding-block: 16px; border-top: 1px solid var(--line); }
+.views li::before { content: ""; position: absolute; left: 0; top: -1px; height: 4px; width: 100%; background: var(--purple); transform-origin: 0 0; transform: scaleX(var(--share, 0)); }
+.views .number { font-weight: 700; font-size: 32px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.views a { display: inline-flex; align-items: center; min-height: 32px; font-size: 15px; color: var(--blue); }
+@media (max-width: 720px) {
+  .jobs li, .jobs li.pictured { grid-template-columns: 1fr; }
+  .views li { grid-template-columns: 88px minmax(0, 1fr); }
+  .views .number { font-size: 26px; }
+}

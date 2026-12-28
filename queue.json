@@ -64,5 +64,22 @@
    "date": "2027-01-03",
    "time": "20:00"
   }
- ]
+ ],
+ "changes": [
+  {
+   "title": "El escape de Alcatraz explicado en Minecraft",
+   "thumbnail": "media/alcatraz.jpg?v=2"
+  }
+ ],
+ "share": {
+  "title": "El escape de Alcatraz explicado en Minecraft",
+  "text": "Tres presos escaparon de Alcatraz y dejaron cabezas falsas en sus camas. La historia real, explicada en Minecraft:"
+ },
+ "links": {
+  "to": "El escape de Alcatraz explicado en Minecraft",
+  "shorts": [
+   "La historia de GTA 5 contada en Minecraft",
+   "La cabeza FALSA que engañó a los guardias de Alcatraz"
+  ]
+ }
 }

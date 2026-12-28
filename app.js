@@ -7,6 +7,7 @@ const $ = (id) => document.getElementById(id);
 
 let config = {}, videos = [], scheduled = [], uploadedTitles = new Map();
 let removals = [], removing = false;
+let changes = [], links = null, share = null, channelVideos = [], connecting = false;
 let token = null, tokenExpires = 0, tokenClient = null, busy = false, seq = 0;
 
 const store = {
@@ -95,7 +96,7 @@ const REASONS = {
   invalidTags: 'YouTube rechazó las etiquetas.',
   invalidPublishAt: 'YouTube rechazó la fecha.',
   accessNotConfigured: 'Falta activar "YouTube Data API v3" en Google Cloud.',
-  authError: 'El permiso de Google venció. Aprieta subir de nuevo.',
+  authError: 'El permiso de Google venció. Aprieta el botón de nuevo.',
 };
 
 function apiError(status, text) {
@@ -127,8 +128,10 @@ async function loadChannel() {
   const uploads = await api(`playlistItems?part=contentDetails&maxResults=50&playlistId=${channel.contentDetails.relatedPlaylists.uploads}`)
     .catch(() => ({ items: [] }));
   const ids = uploads.items.map((i) => i.contentDetails.videoId);
-  const details = ids.length ? await api(`videos?part=snippet,status&id=${ids.join(',')}`) : { items: [] };
+  const details = ids.length ? await api(`videos?part=snippet,status,statistics&id=${ids.join(',')}`) : { items: [] };
   uploadedTitles = new Map(details.items.map((v) => [normalize(v.snippet.title), v.id]));
+  channelVideos = details.items;
+  store.set('ids', JSON.stringify([...uploadedTitles]));
   scheduled = details.items.filter((v) => v.status.publishAt && new Date(v.status.publishAt) > new Date())
     .map((v) => ({ id: v.id, title: v.snippet.title, when: new Date(v.status.publishAt) }))
     .sort((a, b) => a.when - b.when);
@@ -139,6 +142,7 @@ async function loadChannel() {
   fixDates();
   renderScheduled();
   render();
+  renderManage();
 }
 
 // Moves videos whose slot already passed or is already used on the channel.
@@ -276,6 +280,20 @@ async function uploadOne(v) {
   }
 }
 
+async function changeThumbnail(c) {
+  try {
+    c.state = 'active'; c.note = 'Cambiando la miniatura'; renderManage();
+    const id = uploadedTitles.get(normalize(c.title));
+    if (!id) throw new UserError('No encontré ese video en el canal.');
+    await sendThumbnail(id, await fetchBlob(c.thumbnail, () => {}));
+    c.state = 'done'; c.note = 'Cambiada. YouTube puede tardar unos minutos en mostrarla.';
+    store.set(`thumb:${c.thumbnail}`, 'done');
+  } catch (e) {
+    c.state = 'error'; c.note = e instanceof UserError ? e.message : 'Algo falló: ' + e.message;
+  }
+  renderManage();
+}
+
 async function uploadAll() {
   if (busy) return;
   const problem = pending().map(validate).find(Boolean);
@@ -283,29 +301,35 @@ async function uploadAll() {
   busy = true;
   say('Conectando con YouTube');
   render();
+  renderManage();
   let lock = null;
   try {
     await getToken();
     await loadChannel();
     lock = await navigator.wakeLock?.request('screen').catch(() => null);
-    say('Deja esta página abierta mientras sube');
+    for (const c of pendingChanges()) await changeThumbnail(c);
+    if (pending().length) say('Deja esta página abierta mientras sube');
     for (const v of pending()) {
       if (Date.now() > tokenExpires) throw new UserError('El permiso de Google venció. Aprieta de nuevo para seguir con los que faltan.');
       await uploadOne(v);
       render();
     }
     const failed = videos.filter((v) => v.state === 'error').length;
-    say(failed ? `${failed === 1 ? 'Falló 1 video' : `Fallaron ${failed} videos`}. Aprieta para reintentar.` : '', Boolean(failed));
+    const stuck = changes.some((c) => c.state === 'error') ? 'No se pudo cambiar la miniatura' : '';
+    const failedText = failed ? (failed === 1 ? 'Falló 1 video' : `Fallaron ${failed} videos`) : '';
+    say(failed || stuck ? `${[failedText, stuck].filter(Boolean).join('. ')}. Aprieta para reintentar.` : '', Boolean(failed || stuck));
   } catch (e) {
     say(e.message, true);
   } finally {
     lock?.release?.();
     busy = false;
     render();
+    renderManage();
   }
 }
 
 // ---------- rules
+const pendingChanges = () => changes.filter((c) => c.state !== 'done');
 const pending = () => videos.filter((v) => v.include);
 const bytes = (s) => new TextEncoder().encode(s).length;
 
@@ -490,16 +514,18 @@ function buildEditor(v, titleNode, img) {
 
 function renderLead() {
   const n = pending().length, finished = videos.filter((v) => v.state === 'done').length;
-  const total = n + (busy ? finished : 0);
+  const total = n + (busy ? finished : 0), c = pendingChanges().length;
   const plural = (k) => (k === 1 ? '1 video' : `${k} videos`);
-  $('headline').textContent = busy ? `Subiendo ${plural(total)}` : n ? `${plural(n)} ${n === 1 ? 'listo' : 'listos'}` : finished ? 'Todo programado' : 'Nada por subir';
+  $('headline').textContent = busy ? (total ? `Subiendo ${plural(total)}` : 'Cambiando la miniatura')
+    : n ? `${plural(n)} ${n === 1 ? 'listo' : 'listos'}` : c ? 'Miniatura nueva lista' : finished ? 'Todo programado' : 'Nada por subir';
   const first = pending().filter((v) => v.mode === 'schedule').sort((a, b) => at(a) - at(b))[0];
-  $('subline').textContent = busy ? '' : first && !Number.isNaN(at(first).getTime()) ? `El primero sale ${spanishDate(at(first))} a las ${first.time}.`
-    : n ? '' : finished ? 'YouTube los publica solo a su hora. Ya puedes cerrar la página.' : 'Agrega un video o espera la próxima tanda.';
-  const button = $('uploadAll');
-  button.textContent = busy ? 'Subiendo' : n === 1 ? 'Subir 1 video' : n ? `Subir ${n} videos` : 'Subir';
-  button.hidden = !busy && !n;
-  button.disabled = busy || !n || !tokenClient;
+  const extra = c && n ? ' También se cambia la miniatura del video largo.' : '';
+  $('subline').textContent = busy ? '' : first && !Number.isNaN(at(first).getTime()) ? `${n === 1 ? 'Sale' : 'El primero sale'} ${spanishDate(at(first))} a las ${first.time}.${extra}`
+    : n ? extra.trim() : c ? 'Aprieta y queda puesta en el video.' : finished ? 'YouTube los publica solo a su hora. Más abajo puedes compartir y ver las visitas.' : 'Agrega un video o espera la próxima tanda.';
+  const button = $('uploadAll'), upload = n ? `Subir ${plural(n)}` : '';
+  button.textContent = busy ? 'Trabajando' : n && c ? `${upload} y cambiar miniatura` : upload || (c ? 'Cambiar miniatura' : 'Subir');
+  button.hidden = !busy && !n && !c;
+  button.disabled = busy || !(n || c) || !tokenClient;
 }
 
 function render() {
@@ -591,7 +617,76 @@ function renderRemovals() {
   }));
 }
 
+// ---------- after publishing: thumbnail, share, related links and views
+const idOf = (title) => uploadedTitles.get(normalize(title));
+
+async function connect() {
+  if (busy || connecting) return;
+  connecting = true;
+  $('manageStatus').textContent = 'Conectando con YouTube';
+  renderManage();
+  try { await getToken(); await loadChannel(); $('manageStatus').textContent = ''; }
+  catch (e) { $('manageStatus').textContent = e.message; }
+  finally { connecting = false; renderManage(); }
+}
+
+async function copy(text, button) {
+  const before = button.textContent;
+  try { await navigator.clipboard.writeText(text); button.textContent = 'Copiado'; }
+  catch { button.textContent = 'No se pudo copiar'; }
+  setTimeout(() => { button.textContent = before; }, 1600);
+}
+
+async function shareVideo(button) {
+  const url = `https://youtu.be/${idOf(share.title)}`;
+  if (!navigator.share) return copy(`${share.text} ${url}`, button);
+  try { await navigator.share({ title: share.title, text: share.text, url }); } catch { /* closed without sharing */ }
+}
+
+const linkOut = (href, textContent) => el('a', { className: 'ghost', href, textContent, target: '_blank', rel: 'noopener' });
+const action = (textContent, onclick, className = 'ghost') => el('button', { type: 'button', className, textContent, onclick, disabled: busy || connecting });
+const job = (title, note, ...controls) => el('li', {}, el('div', {}, el('b', { textContent: title }), el('small', { textContent: note })), el('div', { className: 'controls' }, ...controls));
+
+function renderManage() {
+  const rows = [], online = Boolean(channelVideos.length);
+  for (const c of changes) {
+    const again = action('Cambiar de nuevo', () => { c.state = 'ready'; c.note = ''; renderManage(); renderLead(); }, 'link');
+    const row = job('Miniatura nueva', c.note || (c.state === 'done' ? 'Ya la cambiaste.' : 'Se cambia con el botón de arriba.'), ...(c.state === 'done' ? [again] : []));
+    row.dataset.state = c.state;
+    row.prepend(el('img', { src: c.thumbnail, alt: 'Miniatura nueva' }));
+    row.classList.add('pictured');
+    rows.push(row);
+  }
+  if (share) rows.push(idOf(share.title)
+    ? job('Compartir el video', 'Mándalo por WhatsApp, historias o donde quieras.', action(navigator.share ? 'Compartir' : 'Copiar enlace', (e) => shareVideo(e.currentTarget)))
+    : job('Compartir el video', 'Conéctate una vez para tener el enlace.', action('Conectar', connect)));
+  for (const title of links?.shorts || []) {
+    const id = idOf(title), key = `linked:${title}`, done = store.get(key) === 'done';
+    const check = el('input', { type: 'checkbox', checked: done, onchange: (e) => { store.set(key, e.target.checked ? 'done' : ''); renderManage(); } });
+    const controls = !id ? [] : [linkOut(`https://studio.youtube.com/video/${id}/edit`, 'Abrir en Studio'), el('label', {}, check, 'Ya lo enlacé')];
+    const row = job(`Enlazar: ${title}`, done ? 'Listo.' : id ? `En Studio, baja hasta "Video relacionado" y elige "${links.to}".` : online ? 'Aparece cuando el short esté subido.' : 'Conéctate para ver el atajo.', ...controls);
+    row.classList.toggle('finished', done);
+    rows.push(row);
+  }
+  $('jobs').replaceChildren(...rows);
+  $('manageBox').hidden = !rows.length;
+
+  const live = channelVideos.filter((v) => v.status.privacyStatus === 'public')
+    .sort((a, b) => new Date(b.snippet.publishedAt) - new Date(a.snippet.publishedAt)).slice(0, 8);
+  const top = Math.max(1, ...live.map((v) => Number(v.statistics?.viewCount || 0)));
+  $('connect').textContent = connecting ? 'Conectando' : online ? 'Actualizar' : 'Ver las visitas';
+  $('connect').disabled = busy || connecting || !tokenClient;
+  $('views').replaceChildren(...live.map((v) => {
+    const n = Number(v.statistics?.viewCount || 0);
+    const row = el('li', {}, el('span', { className: 'number', textContent: n.toLocaleString('es-CL') }),
+      el('span', {}, el('b', { textContent: v.snippet.title }), el('a', { href: `https://studio.youtube.com/video/${v.id}/analytics/tab-reach_viewers/period-default`, target: '_blank', rel: 'noopener', textContent: 'Impresiones y clics' })));
+    row.style.setProperty('--share', n / top);
+    return row;
+  }));
+}
+
 // ---------- start
+$('connect').onclick = connect;
 $('removeAll').onclick = removeAll;
 $('uploadAll').onclick = uploadAll;
 $('files').onchange = (e) => { addFiles(e.target.files); e.target.value = ''; };
@@ -617,8 +712,13 @@ try {
   videos = queue.videos.map(blank);
   removals = (queue.remove || []).map((r) => ({ ...r, include: true, state: 'ready' }));
   renderRemovals();
+  changes = (queue.changes || []).map((c) => ({ ...c, state: store.get(`thumb:${c.thumbnail}`) === 'done' ? 'done' : 'ready', note: '' }));
+  links = queue.links || null;
+  share = queue.share || null;
+  try { uploadedTitles = new Map(JSON.parse(store.get('ids') || '[]')); } catch { /* start without saved ids */ }
   fixDates();
   setupToken();
   render();
+  renderManage();
 } catch { say('No pude cargar la lista de videos. Recarga la página.', true); render(); }
-try { await gsiReady(); setupToken(); render(); } catch (e) { say(e.message, true); }
+try { await gsiReady(); setupToken(); render(); renderManage(); } catch (e) { say(e.message, true); }
