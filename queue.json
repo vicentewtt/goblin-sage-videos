@@ -1,36 +1,24 @@
 {
  "videos": [
   {
-   "id": "alcatraz",
-   "title": "El escape de Alcatraz explicado en Minecraft",
-   "description": "En 1962, tres presos desaparecieron de Alcatraz y dejaron cabezas falsas en sus camas. Esta es la historia real, con los archivos y las fotos del FBI, explicada en Minecraft.\n\n¿Tú qué crees? ¿Se ahogaron o siguen conectados?\n\n0:00 La peor isla para aparecer\n0:32 Los cuatro jugadores\n1:21 El taladro casero\n1:53 La base secreta\n2:12 Una balsa de impermeables\n2:44 Las cabezas falsas\n3:00 La noche del escape\n3:46 La mañana siguiente\n4:24 ¿Se ahogaron o lo lograron?\n5:23 La carta de 2013\n5:39 El caso sigue abierto\n\nFuentes:\nFBI: https://www.fbi.gov/history/famous-cases/alcatraz-escape\nOficina Federal de Prisiones: https://www.bop.gov/about/history/alcatraz.jsp\nScience News, simulación de 2014: https://www.sciencenews.org/article/alcatraz-escapees-could-have-made-it-safely-shore\n\nFotos: FBI y Biblioteca del Congreso de Estados Unidos.\nMúsica: \"Secunda\", de Jeremy Soule (The Elder Scrolls V: Skyrim).\nVideo no oficial, sin relación con Mojang ni Microsoft.\n\n#minecraft #alcatraz #historiasreales",
+   "id": "corto_alcatraz",
+   "title": "La cabeza FALSA que engañó a los guardias de Alcatraz",
+   "description": "El guardia empujó a un preso para despertarlo y la cabeza rodó por el suelo. Pasó de verdad, en 1962.\n\n¿Tú qué crees, se ahogaron o ganaron la partida? La historia completa está en mi canal: \"El escape de Alcatraz explicado en Minecraft\".\n\nFuente y foto: FBI.\n\n#alcatraz #minecraft #historiasreales #shorts",
    "tags": [
     "alcatraz",
     "escape de alcatraz",
     "minecraft",
     "explicado en minecraft",
-    "fbi",
-    "frank morris",
-    "hermanos anglin",
     "casos reales",
-    "misterios sin resolver",
-    "documental",
-    "historia"
+    "misterios",
+    "shorts"
    ],
    "categoryId": "20",
    "language": "es-419",
-   "video": "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/alcatraz_0.bin",
-   "parts": [
-    "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/alcatraz_0.bin",
-    "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/alcatraz_1.bin",
-    "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/alcatraz_2.bin",
-    "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/alcatraz_3.bin"
-   ],
-   "size": 268532032,
-   "thumbnail": "media/alcatraz.jpg",
-   "preview": "media/alcatraz.jpg",
+   "video": "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/shorts/s6.mp4",
+   "preview": "media/corto6.jpg",
    "date": "2026-12-28",
-   "time": "13:00"
+   "time": "21:30"
   }
  ],
  "remove": [
