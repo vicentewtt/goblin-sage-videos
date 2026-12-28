@@ -1,5 +1,6 @@
 // Uploads the prepared queue (queue.json) and any local files to YouTube, straight from the browser.
-import { createPanel } from './panel.js?v=9';
+import { createPanel } from './panel.js?v=10';
+const VERSION = 10; // same number as config.json and the ?v= marks
 const API = 'https://www.googleapis.com/youtube/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/youtube/v3';
 // One permission for everything the page does; stats are optional.
@@ -16,6 +17,12 @@ let token = null, tokenExpires = 0, tokenClient = null, busy = false, seq = 0;
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } },
+};
+
+// The session lasts as long as Google allows (one hour) and survives a reload of this tab.
+const session = {
+  read() { try { return JSON.parse(sessionStorage.getItem('session') || 'null'); } catch { return null; } },
+  write(value) { try { value ? sessionStorage.setItem('session', JSON.stringify(value)) : sessionStorage.removeItem('session'); } catch { /* storage unavailable */ } },
 };
 
 class UserError extends Error {}
@@ -79,6 +86,7 @@ function getToken(prompt = '') {
       }
       token = res.access_token;
       tokenExpires = Date.now() + (Number(res.expires_in) - 120) * 1000;
+      session.write({ token, tokenExpires });
       resolve(token);
     };
     tokenClient.error_callback = (err) => reject(new UserError(err.type === 'popup_failed_to_open'
@@ -99,13 +107,13 @@ const REASONS = {
   invalidTags: 'YouTube rechazó las etiquetas.',
   invalidPublishAt: 'YouTube rechazó la fecha.',
   accessNotConfigured: 'Falta activar "YouTube Data API v3" en Google Cloud.',
-  authError: 'El permiso de Google venció. Aprieta el botón de nuevo.',
+  authError: 'La sesión venció. Inicia sesión de nuevo.',
 };
 
 function apiError(status, text) {
   let reason = '', message = '';
   try { const e = JSON.parse(text).error; reason = e.errors?.[0]?.reason || ''; message = e.message || ''; } catch { /* not JSON */ }
-  if (status === 401) { token = null; reason = 'authError'; }
+  if (status === 401) { token = null; session.write(null); reason = 'authError'; }
   return new UserError(REASONS[reason] || `YouTube respondió con error ${status}${message ? ': ' + message.replace(/<[^>]+>/g, '') : ''}`);
 }
 
@@ -123,12 +131,10 @@ async function loadChannel() {
   const mine = await api('channels?part=snippet,contentDetails,statistics&mine=true');
   channel = mine.items?.[0];
   if (!channel) throw new UserError(REASONS.youtubeSignupRequired);
-  $('channel').textContent = channel.snippet.title;
-  $('channel').className = 'mono on';
   if (config.channelId && channel.id !== config.channelId) {
-    token = null;
-    tokenExpires = 0;
-    throw new UserError(`Te conectaste con "${channel.snippet.title}", no con ${config.channelName}. Aprieta de nuevo y elige el canal correcto.`);
+    const other = channel.snippet.title;
+    forget();
+    throw new UserError(`Entraste con "${other}", no con ${config.channelName}. Inicia sesión de nuevo y elige la cuenta del canal.`);
   }
   // The newest 150 uploads are enough for the calendar and the duplicate check.
   const items = [];
@@ -579,7 +585,7 @@ function renderLead() {
   const first = pending().filter((v) => v.mode === 'schedule').sort((a, b) => at(a) - at(b))[0];
   const extra = c && n ? ' También se cambia la miniatura del video largo.' : '';
   $('subline').textContent = busy ? '' : first && !Number.isNaN(at(first).getTime()) ? `${n === 1 ? 'Sale' : 'El primero sale'} ${spanishDate(at(first))} a las ${first.time}.${extra}`
-    : n ? extra.trim() : c ? 'Aprieta y queda puesta en el video.' : waiting ? 'Marca los videos que quieras subir.' : next ? `El próximo sale ${spanishDate(next.when)} a las ${pad(next.when.getHours())}:${pad(next.when.getMinutes())}: ${next.title}` : 'YouTube publica cada video solo, a su hora.';
+    : n ? extra.trim() : c ? 'Aprieta y queda puesta en el video.' : waiting ? 'Marca los videos que quieras subir.' : next ? `El próximo sale ${spanishDate(next.when)} a las ${pad(next.when.getHours())}:${pad(next.when.getMinutes())}: ${next.title}` : signedIn() ? 'No hay más videos programados.' : 'Inicia sesión con la cuenta del canal para ver el calendario, las visitas y los comentarios.';
   const button = $('uploadAll'), upload = n ? `Subir ${plural(n)}` : '';
   button.textContent = busy ? 'Trabajando' : n && c ? `${upload} y cambiar miniatura` : upload || (c ? 'Cambiar miniatura' : 'Subir');
   button.hidden = !busy && !n && !c;
@@ -593,9 +599,7 @@ function render() {
   shown.forEach(paintState);
   $('drop').hidden = busy || !videos.some((v) => !isUploaded(v));
   renderLead();
-  const online = channelVideos.length > 0;
-  $('connect').textContent = connecting ? 'Conectando' : online ? 'Actualizar' : 'Conectar';
-  $('connect').disabled = busy || connecting || !tokenClient;
+  renderSession();
   panel?.render();
 }
 
@@ -650,19 +654,60 @@ function renderRemovals() {
   }));
 }
 
-// ---------- connect without uploading
-async function connect() {
+// ---------- session
+const signedIn = () => Boolean(channel);
+
+function forget() {
+  token = null;
+  tokenExpires = 0;
+  channel = null;
+  channelVideos = [];
+  scheduled = [];
+  removalsChecked = false;
+  session.write(null);
+}
+
+async function signIn(prompt) {
   if (busy || connecting) return;
   connecting = true;
-  say('Conectando con YouTube');
+  say('Iniciando sesión');
   render();
-  try { await getToken(); await loadChannel(); say(''); }
-  catch (e) { say(e.message, true); }
+  try {
+    // The first time, or when changing it, Google asks which account to use.
+    await getToken(prompt ?? (store.get('known') ? '' : 'select_account'));
+    await loadChannel();
+    store.set('known', 'yes');
+    say('');
+  } catch (e) { say(e.message, true); }
   finally { connecting = false; render(); }
 }
 
+function signOut() {
+  forget();
+  store.set('known', '');
+  panel.reset();
+  renderRemovals();
+  say('Sesión cerrada en esta página.');
+  render();
+}
+
+function renderSession() {
+  const on = signedIn(), label = connecting ? 'Entrando' : 'Iniciar sesión';
+  $('connect').textContent = on ? (connecting ? 'Actualizando' : 'Actualizar') : label;
+  $('signIn').textContent = connecting ? 'Entrando' : 'Iniciar sesión con Google';
+  for (const id of ['connect', 'signIn', 'switchAccount', 'signOut']) $(id).disabled = busy || connecting || !tokenClient;
+  $('signIn').hidden = on || busy || pending().length > 0;
+  $('account').hidden = !on;
+  if (!on) return;
+  $('accountName').textContent = channel.snippet.title;
+  $('avatar').src = channel.snippet.thumbnails?.default?.url || 'media/icon-192.png';
+}
+
 // ---------- start
-$('connect').onclick = connect;
+$('connect').onclick = () => signIn();
+$('signIn').onclick = () => signIn();
+$('switchAccount').onclick = () => { forget(); panel.reset(); signIn('select_account'); };
+$('signOut').onclick = signOut;
 $('removeAll').onclick = removeAll;
 $('uploadAll').onclick = uploadAll;
 $('files').onchange = (e) => { addFiles(e.target.files); e.target.value = ''; };
@@ -684,6 +729,8 @@ $('setupForm').onsubmit = (e) => {
 const load = (file) => fetch(`${file}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(file))));
 try {
   config = await load('config.json');
+  // The browser may keep an old copy of the page: opens the new one by itself, once.
+  if (config.version > VERSION && !location.search.includes(`v=${config.version}`)) location.replace(`./?v=${config.version}${location.hash}`);
   queue = await load('queue.json');
   videos = queue.videos.map(blank);
   removals = (queue.remove || []).map((r) => ({ ...r, include: true, state: 'ready' }));
@@ -701,4 +748,10 @@ try {
   setupToken();
   render();
 } catch { say('No pude cargar la lista de videos. Recarga la página.', true); render(); }
-try { await gsiReady(); setupToken(); render(); } catch (e) { say(e.message, true); }
+try {
+  await gsiReady();
+  setupToken();
+  render();
+  const saved = session.read();
+  if (panel && saved && saved.tokenExpires > Date.now()) { ({ token, tokenExpires } = saved); await signIn(); }
+} catch (e) { say(e.message, true); }

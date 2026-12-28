@@ -72,7 +72,7 @@ export function createPanel(ctx) {
     const start = addDays(today, -((today.getDay() + 6) % 7));
     if (!S.loaded) {
       $('calHead').textContent = 'Calendario';
-      $('calSub').textContent = 'Conecta el canal para ver lo programado y los días vacíos.';
+      $('calSub').textContent = 'Inicia sesión para ver lo programado y los días vacíos.';
       $('calendar').replaceChildren();
       return;
     }
@@ -143,7 +143,7 @@ export function createPanel(ctx) {
     if (!res.ok) {
       const text = await res.text();
       if (/SERVICE_DISABLED|accessNotConfigured|has not been used in project/i.test(text)) { S.statsOff = true; throw new UserError('off'); }
-      if (/insufficient/i.test(text)) throw new UserError('Falta el permiso de estadísticas. Recarga la página, conecta de nuevo y marca todas las casillas.');
+      if (/insufficient/i.test(text)) throw new UserError('Falta el permiso de estadísticas. Recarga la página, inicia sesión de nuevo y marca todas las casillas.');
       throw apiError(res.status, text);
     }
     const data = await res.json(), names = data.columnHeaders.map((h) => h.name);
@@ -179,7 +179,7 @@ export function createPanel(ctx) {
     $('copyReport').hidden = !S.loaded;
     if (!S.loaded) {
       $('statsHead').textContent = 'Videos';
-      $('statsSub').textContent = 'Conecta el canal para ver cómo le va a cada uno.';
+      $('statsSub').textContent = 'Inicia sesión para ver cómo le va a cada uno.';
       for (const id of ['statsNote', 'videoStats', 'sources']) $(id).replaceChildren();
       return;
     }
@@ -255,7 +255,7 @@ export function createPanel(ctx) {
     const people = S.threads.filter((t) => !t.own), waiting = people.filter((t) => !t.answered);
     $('badge').textContent = waiting.length || '';
     $('comHead').textContent = !S.loaded ? 'Comentarios' : waiting.length ? `${waiting.length} sin responder` : people.length ? 'Todo respondido' : 'Sin comentarios aún';
-    $('comSub').textContent = !S.loaded ? 'Conecta el canal para leerlos y responder desde aquí.' : S.commentsError || (waiting.length ? 'Responder durante las primeras horas anima a que otros escriban.' : '');
+    $('comSub').textContent = !S.loaded ? 'Inicia sesión para leerlos y responder desde aquí.' : S.commentsError || (waiting.length ? 'Responder durante las primeras horas anima a que otros escriban.' : '');
     $('comments').replaceChildren(...[...waiting, ...people.filter((t) => t.answered)].map((t) => {
       const box = el('li', { className: t.answered ? 'answered' : '' }, el('p', { className: 'who', textContent: `${t.author}, ${ago(t.when)} en "${t.video}"` }), el('p', { className: 'said', textContent: t.text }),
         ...t.replies.map((r) => el('p', { className: 'reply', textContent: `${r.mine ? 'Tú' : r.author}: ${r.text}` })));
@@ -395,7 +395,12 @@ export function createPanel(ctx) {
     await Promise.all([loadComments().then(renderComments), loadLists().then(renderJobs), loadStats().then(renderStats)]);
   }
 
+  function reset() {
+    Object.assign(S, { stats: null, statsError: '', statsOff: false, threads: [], commentsError: '', loaded: false, open: null, lists: null, listsLoad: null, listNote: '' });
+    render();
+  }
+
   showTab();
   render();
-  return { render, renderJobs, renderCalendar, refresh, fileVideo };
+  return { reset, render, renderJobs, renderCalendar, refresh, fileVideo };
 }

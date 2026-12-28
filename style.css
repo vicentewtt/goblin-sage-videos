@@ -116,6 +116,10 @@ a.link { display:inline-flex; align-items:center; color:inherit; }
 .jobs small { display:block; margin-top:4px; font-size:15px; color:var(--soft); max-width:60ch; }
 .jobs li[data-state=error] small { color:var(--red); }
 
+.account { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; padding-block:24px; border-top:1px solid var(--line); }
+.account img { width:40px; height:40px; object-fit:cover; background:#eee; }
+.account p { margin:0; flex:1 1 200px; }
+
 /* calendar */
 .calendar { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); border-top:2px solid var(--ink); }
 .day-cell { min-height:136px; padding:8px 16px 16px 0; border-bottom:1px solid var(--line); min-width:0; }

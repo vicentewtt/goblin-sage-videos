@@ -12,4 +12,4 @@ Al preparar una tanda solo se edita `queue.json`:
 
 `config.json` guarda el plan: shorts todos los días 19:30, largos jueves y domingo 20:00 (0 = domingo).
 
-Al cambiar código, subir el `?v=` en `index.html` y en el import de `app.js`. Contenido del canal: solo en español.
+Al cambiar código, subir el mismo número en: `?v=` de `index.html`, import y `VERSION` de `app.js`, y `version` de `config.json`. Así la página abierta se actualiza sola. Contenido del canal: solo en español.
