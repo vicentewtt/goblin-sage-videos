@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goblinsillo, video portfolio</title>
+<meta name="description" content="Minecraft story videos for YouTube, Shorts and TikTok: script, 3D animation, voice, captions and final cut.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Goblinsillo, video portfolio">
+<meta property="og:description" content="Minecraft story videos for YouTube, Shorts and TikTok: script, 3D animation, voice, captions and final cut.">
+<meta property="og:url" content="https://vicentewtt.github.io/goblin-sage-videos/portfolio/">
+<meta property="og:image" content="https://vicentewtt.github.io/goblin-sage-videos/portfolio/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0b0b0c;--mute:#5c5c61;--line:#dcdce0;--blue:#1f4bff;--yellow:#ffd21f;--red:#e3202e;--purple:#6b2cff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 "Familjen Grotesk","Segoe UI",sans-serif;overflow-x:clip;color-scheme:light}
+h1,h2,h3{font-family:"Big Shoulders Display","Arial Narrow",sans-serif;font-weight:800;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(36px,5.4vw,64px)}h3{font-size:26px;font-weight:700;line-height:1.1}
+p{margin:0;max-width:62ch}a{color:inherit;text-underline-offset:4px}
+video{display:block;width:100%;height:auto;background:#0b0b0c}
+.w{max-width:1240px;margin:0 auto;padding-inline:16px}
+.meta{color:var(--mute);font-size:15px}
+:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+@media(min-width:760px){.w{padding-inline:32px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding-block:24px 0}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:center;font-weight:500}
+.top a{padding-block:10px}
+h1{font-size:clamp(52px,10.4vw,136px);line-height:.88;margin:16px 0 24px;letter-spacing:-.01em}
+.reel{position:relative}
+#sound{position:absolute;left:16px;bottom:64px;min-height:44px;padding:0 20px;border:0;background:#fff;color:#0b0b0c;font:700 16px "Familjen Grotesk",sans-serif;cursor:pointer}
+.tl{margin-top:16px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 12px;align-items:center;font-size:14px;line-height:1.1}
+.lane{position:relative;height:36px;background:#f3f3f5}
+.lane button{position:absolute;top:0;bottom:0;padding:0;border:0;border-right:2px solid #fff;cursor:pointer;background:var(--c)}
+.lane button.on{background:#0b0b0c}
+#head{position:absolute;top:-4px;bottom:-4px;width:2px;background:#0b0b0c;left:0;pointer-events:none}
+.lanes{position:relative;display:grid;gap:4px}.names{display:grid;gap:4px}.names span{height:36px;display:flex;align-items:center}
+.lead{display:grid;gap:16px 32px;padding-block:32px 72px}
+@media(min-width:760px){.lead{grid-template-columns:7fr 5fr}.lead p:first-child{font-size:22px;line-height:1.4}.tl{grid-template-columns:150px minmax(0,1fr);font-size:16px}}
+</style>
+<header class="w">
+  <div class="top"><span>Goblinsillo</span><a href="https://www.youtube.com/@Goblinsillo">YouTube channel</a></div>
+  <h1>Minecraft stories, from script to final cut</h1>
+  <div class="reel"><video id="reel" src="Goblinsillo_Reel.mp4" poster="reel.jpg" width="1920" height="1080" muted autoplay playsinline controls preload="metadata"></video><button id="sound">Play with sound</button></div>
+  <div class="tl" aria-label="Edit timeline of the reel">
+    <div class="names"><span>Long-form</span><span>Vertical shorts</span></div>
+    <div class="lanes" id="lanes"><div class="lane" style="--c:var(--blue)"></div><div class="lane" style="--c:var(--red)"></div><i id="head"></i></div>
+  </div>
+  <p class="meta" style="margin-top:12px">The real edit of the reel above. Tap any clip to jump to it.</p>
+  <div class="lead"><p>I write, animate, voice, subtitle and cut Minecraft videos for YouTube, Shorts and TikTok. More than 20 finished in December.</p>
+  <p class="meta">Based in Chile. These pieces are narrated in Spanish and carry English subtitles. Yours can be narrated in English.</p></div>
+</header>
+<style>
+.band{padding-block:56px}
+.band.blue{background:var(--blue);color:#fff}.band.yellow{background:var(--yellow)}
+.duo{display:grid;gap:24px 32px;align-items:end}
+.duo .t{display:grid;gap:12px}.duo .meta{color:inherit}
+@media(min-width:900px){.duo{grid-template-columns:8fr 4fr}.duo.flip{grid-template-columns:4fr 8fr}.duo.flip .v{order:2}.band{padding-block:88px}}
+</style>
+<main>
+<section class="band blue"><div class="w duo">
+  <div class="v"><video src="alcatraz.mp4" poster="alcatraz.jpg" width="1280" height="720" controls playsinline preload="none"></video></div>
+  <div class="t"><h2>The escape from Alcatraz, told in Minecraft</h2>
+  <p>A true story rebuilt in 3D: sets, characters, night lighting, maps and archive photos cut into the action.</p>
+  <p class="meta">First 0:56 of a 6:07 video. Archive photos: FBI and Library of Congress.</p></div>
+</div></section>
+<style>
+.shorts{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;margin-top:32px}
+.shorts video{aspect-ratio:9/16;object-fit:cover}
+.shorts h3{margin:12px 0 4px}
+@media(min-width:760px){.shorts{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}}
+</style>
+<section class="band"><div class="w">
+  <h2>Three shorts, start to finish</h2>
+  <p style="margin-top:12px">One strange rule or one true fact, a hook in the first line and an ending that pays it off.</p>
+  <div class="shorts" id="shorts"></div>
+</div></section>
+<style>
+.how{display:grid;gap:32px}.how dl{margin:0;display:grid;border-top:2px solid var(--ink)}
+.how dl div{display:grid;gap:4px 24px;padding-block:16px;border-bottom:1px solid var(--line)}
+dt{font-weight:700}dd{margin:0}
+.end{padding-block:56px 72px;background:var(--yellow)}.end h2{font-size:clamp(48px,9vw,112px);line-height:.9;margin-bottom:16px}
+@media(min-width:760px){.how{grid-template-columns:4fr 8fr}.how dl div{grid-template-columns:180px minmax(0,1fr)}}
+</style>
+<section class="band"><div class="w how">
+  <h2>What you get</h2>
+  <dl>
+    <div><dt>Script</dt><dd>Researched and written for the ear, or yours, cut to length.</dd></div>
+    <div><dt>Animation</dt><dd>3D block worlds, characters, lighting and camera, built in code with AI tools, so changes are quick to make.</dd></div>
+    <div><dt>Voice and sound</dt><dd>AI narration in English or Spanish, or your own voiceover. Sound effects timed to the picture.</dd></div>
+    <div><dt>Delivery</dt><dd>1080p, horizontal or vertical, captions included, with thumbnail, title and description ready to post.</dd></div>
+  </dl>
+</div></section>
+<section class="end"><div class="w"><h2>Send me a topic</h2><p>Message me wherever you found this link, with the subject, the length and where it will be posted.</p></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),cut=[0,2.4,3.6,4.8,6,7.2,8.4,9.6,10.8,12,14.4,16.8,19.2,21.6,22.2,22.8,23.4,24,24.6,25.2,28.2],lane=i=>i<9||[13,15,17,19].includes(i)?0:1;
+const reel=$('reel'),end=cut[cut.length-1],lanes=[...document.querySelectorAll('.lane')],btn=[];
+cut.slice(0,-1).forEach((c,i)=>{const b=document.createElement('button');b.style.left=c/end*100+'%';b.style.width=(cut[i+1]-c)/end*100+'%';b.setAttribute('aria-label',`Clip ${i+1}, ${c.toFixed(1)} seconds`);b.onclick=()=>{reel.currentTime=c+.02;reel.play().catch(()=>{})};lanes[lane(i)].append(b);btn.push(b)});
+const tick=()=>{const t=reel.currentTime;$('head').style.left=Math.min(100,t/end*100)+'%';btn.forEach((b,i)=>b.classList.toggle('on',t>=cut[i]&&t<cut[i+1]));if(!reel.paused)requestAnimationFrame(tick)};
+reel.addEventListener('play',tick);reel.addEventListener('seeked',tick);tick();
+$('sound').onclick=()=>{reel.muted=false;reel.currentTime=0;reel.play().catch(()=>{});$('sound').hidden=true};
+reel.addEventListener('volumechange',()=>{if(!reel.muted)$('sound').hidden=true});
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){reel.autoplay=false;reel.pause()}
+$('shorts').innerHTML=[['promise','If you promise something, you can’t sleep','1:26','Original story'],['transparent','If people forget you, you turn transparent','1:24','Original story'],['ghast','A cat made the saddest cry in Minecraft','0:45','True fact']].map(([f,t,d,k])=>`<div><video src="${f}.mp4" poster="${f}.jpg" width="720" height="1280" controls playsinline preload="none"></video><h3>${t}</h3><p class="meta">${k}, ${d}</p></div>`).join('');
+const all=[...document.querySelectorAll('video')];all.forEach(v=>v.addEventListener('play',()=>all.forEach(o=>o!==v&&o.pause())));
+}
+</script>
+</body>
+</html>
