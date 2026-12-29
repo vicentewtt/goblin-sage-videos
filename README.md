@@ -9,6 +9,7 @@ Al preparar una tanda solo se edita `queue.json`:
 - `playlists`: `title`, `description`, `match` (expresión que calza con el título).
 - `share`: `title`, `text`. `links`: lista de `to`, `shorts` y `after` opcional (no avisa antes de esa fecha), pendientes de "Video relacionado".
 - `order`: `id` (nuevo en cada cambio), `time`, `note`, `titles`. Ofrece reprogramar los shorts en ese orden, uno por día desde el primer día libre. Desaparece cuando ya están así.
+- `profile`: propuestas para la pestaña Perfil (`banner`, `mark`, `icon`, `description`, `keywords`). Él las aplica y guarda.
 - `clean`: shorts publicados antes de `before` cuyo título o descripción no calza con `keep`; él marca cuáles ocultar o borrar.
 - `remove`: videos programados que se ofrece borrar (`id`, `title`, `date`, `time`). Nunca borra publicados.
 

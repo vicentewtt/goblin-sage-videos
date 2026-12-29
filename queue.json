@@ -165,5 +165,12 @@
   "clean": {
     "before": "2026-12-28T00:00:00-03:00",
     "keep": "minecraft|en este mundo|alcatraz"
+  },
+  "profile": {
+    "banner": "media/perfil/banner.jpg?v=1",
+    "mark": "media/perfil/marca.png?v=1",
+    "icon": "media/perfil/icono.png?v=1",
+    "description": "Casos reales explicados en Minecraft, y mundos donde una sola regla lo cambia todo.\n\nVideos largos los jueves y domingos a las 20:00, con fotos reales y fuentes confiables.\nShorts todos los días a las 19:30. Horario de Chile.\n\nSoy un simple goblin que informa sobre internet. Suscríbete y cuéntame en los comentarios qué caso quieres ver.\n\nCanal hecho por fans. No está asociado a Mojang ni a Microsoft.",
+    "keywords": "minecraft, explicado en minecraft, casos reales, en este mundo, gta, gta 6, rockstar games, historia de los videojuegos, shorts de minecraft, goblinsillo"
   }
 }

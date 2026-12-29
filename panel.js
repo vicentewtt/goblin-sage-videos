@@ -498,7 +498,7 @@ export function createPanel(ctx) {
   $('cleanErase').onclick = () => clean(true);
 
   // ---------- tabs
-  const TABS = ['subir', 'calendario', 'videos', 'comentarios'];
+  const TABS = ['subir', 'calendario', 'videos', 'comentarios', 'perfil'];
   function showTab() {
     const tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'subir';
     for (const t of TABS) $(`tab-${t}`).hidden = t !== tab;

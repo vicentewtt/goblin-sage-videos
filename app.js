@@ -1,6 +1,7 @@
 // Uploads the prepared queue (queue.json) and any local files to YouTube, straight from the browser.
-import { createPanel } from './panel.js?v=14';
-const VERSION = 14; // same number as config.json and the ?v= marks
+import { createPanel } from './panel.js?v=15';
+import { createProfile } from './profile.js?v=15';
+const VERSION = 15; // same number as config.json and the ?v= marks
 const API = 'https://www.googleapis.com/youtube/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/youtube/v3';
 // One permission for everything the page does; stats are optional.
@@ -11,7 +12,7 @@ const $ = (id) => document.getElementById(id);
 
 let config = {}, videos = [], scheduled = [], uploadedTitles = new Map();
 let removals = [], removing = false, removalsChecked = false;
-let changes = [], queue = {}, channel = null, channelVideos = [], connecting = false, panel = null;
+let changes = [], queue = {}, channel = null, channelVideos = [], connecting = false, panel = null, profile = null;
 let token = null, tokenExpires = 0, tokenClient = null, busy = false, seq = 0;
 
 const store = {
@@ -602,6 +603,7 @@ function render() {
   renderLead();
   renderSession();
   panel?.render();
+  profile?.render();
 }
 
 // ---------- delete scheduled videos
@@ -686,7 +688,7 @@ async function signIn(prompt) {
 function signOut() {
   forget();
   store.set('known', '');
-  panel.reset();
+  panel.reset(); profile.reset();
   renderRemovals();
   say('Sesión cerrada en esta página.');
   render();
@@ -707,7 +709,7 @@ function renderSession() {
 // ---------- start
 $('connect').onclick = () => signIn();
 $('signIn').onclick = () => signIn();
-$('switchAccount').onclick = () => { forget(); panel.reset(); signIn('select_account'); };
+$('switchAccount').onclick = () => { forget(); panel.reset(); profile.reset(); signIn('select_account'); };
 $('signOut').onclick = signOut;
 $('removeAll').onclick = removeAll;
 $('uploadAll').onclick = uploadAll;
@@ -745,6 +747,7 @@ try {
     queued: () => videos.filter((v) => v.include), queue: () => queue, changes: () => changes, plan: () => config.plan,
     clientId: () => config.clientId || store.get('clientId'),
   });
+  profile = createProfile({ $, el, api, UserError, apiError, getToken, uploadUrl: UPLOAD, channel: () => channel, channelVideos: () => channelVideos, queue: () => queue });
   fixDates();
   setupToken();
   render();

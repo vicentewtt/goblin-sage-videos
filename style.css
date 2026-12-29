@@ -204,3 +204,37 @@ button.event:hover, button.event[aria-expanded=true] { background:#f5f5f5; }
 .clean-tools { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
 .clean-tools .primary { width:auto; }
 .clean-tools[hidden] { display:none; }
+
+/* profile */
+.channel { border:2px solid var(--ink); }
+.ch-banner { aspect-ratio:2560 / 423; background:#eee center / cover no-repeat; border-bottom:2px solid var(--ink); }
+.ch-banner.own { background-size:100% auto; background-position:center; }
+.ch-id { display:flex; gap:16px; align-items:center; padding:16px; }
+.ch-id img { width:80px; height:80px; border-radius:50%; background:#eee; flex:none; }
+.ch-id b { font-size:24px; line-height:1.15; }
+.ch-id p { margin:4px 0 0; color:var(--soft); font-size:15px; }
+.pform { max-width:760px; margin-top:32px; display:grid; gap:24px; }
+.pf { display:grid; gap:8px; min-width:0; }
+.pf-head { display:flex; flex-wrap:wrap; gap:0 16px; justify-content:space-between; align-items:center; }
+.pf-head label, .pf b { font-weight:700; }
+.pf small { color:var(--soft); font-size:15px; }
+.pf textarea { resize:vertical; font-size:16px; line-height:1.45; }
+.pform .count { margin:-16px 0 0; font-size:15px; }
+.pf-pair { display:grid; grid-template-columns:200px minmax(0, 1fr); gap:24px; align-items:end; }
+.pf.mark { grid-template-columns:96px minmax(0, 1fr); gap:24px; align-items:center; border-top:1px solid var(--line); padding-top:24px; }
+.pf.mark img { width:96px; }
+.pf.mark small { display:block; margin:4px 0 8px; max-width:60ch; }
+.pform .controls, .only-studio .controls { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:flex-start; }
+.savebar { position:sticky; bottom:0; background:#fff; border-top:2px solid var(--ink); margin-top:32px; padding-block:16px; display:flex; flex-wrap:wrap; gap:8px 24px; align-items:center; z-index:2; }
+.savebar .primary { width:auto; }
+.only-studio { display:grid; grid-template-columns:160px minmax(0, 1fr); gap:16px 32px; align-items:center; }
+.only-studio h2 { grid-column:1 / -1; }
+.only-studio img { width:160px; height:160px; border-radius:50%; border:2px solid var(--ink); }
+a.ghost { display:inline-flex; align-items:center; text-decoration:none; color:inherit; }
+@media (max-width:720px) {
+  .pf-pair, .only-studio { grid-template-columns:1fr; }
+  .only-studio img { width:120px; height:120px; }
+  .savebar { bottom:var(--tabbar, 56px); }
+  .savebar .primary { width:100%; }
+  .ch-id img { width:64px; height:64px; }
+}
