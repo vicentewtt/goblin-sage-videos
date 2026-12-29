@@ -30,8 +30,8 @@
         "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/rockstar_4.bin"
       ],
       "size": 413129197,
-      "thumbnail": "media/rockstar.jpg",
-      "preview": "media/rockstar.jpg",
+      "thumbnail": "media/rockstar.jpg?v=2",
+      "preview": "media/rockstar.jpg?v=2",
       "date": "2027-01-03",
       "time": "20:00"
     },
@@ -102,7 +102,12 @@
       "time": "20:00"
     }
   ],
-  "changes": [],
+  "changes": [
+    {
+      "title": "La historia de Rockstar Games explicada en Minecraft",
+      "thumbnail": "media/rockstar.jpg?v=2"
+    }
+  ],
   "share": {
     "title": "El escape de Alcatraz explicado en Minecraft",
     "text": "Tres presos escaparon de Alcatraz y dejaron cabezas falsas en sus camas. La historia real, explicada en Minecraft:"
