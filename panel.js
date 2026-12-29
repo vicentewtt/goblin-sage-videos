@@ -420,11 +420,14 @@ export function createPanel(ctx) {
       sort.disabled = S.listBusy || !missing || ctx.isBusy();
       rows.push(job('Listas de reproducción', S.listNote && !S.listBusy ? S.listNote : `${missing === 1 ? 'Falta 1 video' : `Faltan ${missing} videos`} en ${S.lists.map((l) => `"${l.title}"`).join(' y ')}. Hacen que al terminar uno siga el próximo.`, ...(missing ? [sort] : [])));
     }
-    for (const title of q.links?.shorts || []) {
-      const id = idOf(title), key = `linked:${title}`;
-      if (!id || store.get(key) === 'done') continue;
-      const check = el('input', { type: 'checkbox', onchange: () => { store.set(key, 'done'); renderJobs(); } });
-      rows.push(job(`Enlazar: ${title}`, `YouTube solo deja hacerlo en Studio, desde un computador. Baja hasta "Video relacionado" y elige "${q.links.to}".`, linkOut(studio(id), 'Abrir en Studio'), el('label', {}, check, 'Ya lo enlacé')));
+    for (const group of [].concat(q.links || [])) {
+      if (group.after && new Date(group.after) > new Date()) continue; // the long video is not public yet
+      for (const title of group.shorts) {
+        const id = idOf(title), key = `linked:${group.after ? `${group.to}:` : ''}${title}`;
+        if (!id || store.get(key) === 'done') continue;
+        const check = el('input', { type: 'checkbox', onchange: () => { store.set(key, 'done'); renderJobs(); } });
+        rows.push(job(`Enlazar: ${title}`, `YouTube solo deja hacerlo en Studio, desde un computador. Baja hasta "Video relacionado" y elige "${group.to}".`, linkOut(studio(id), 'Abrir en Studio'), el('label', {}, check, 'Ya lo enlacé')));
+      }
     }
     $('jobs').replaceChildren(...rows);
     $('jobsBox').hidden = !rows.length;

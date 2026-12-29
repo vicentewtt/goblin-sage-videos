@@ -4,10 +4,10 @@ Página estática (GitHub Pages). `app.js` sube videos, `panel.js` maneja calend
 
 Al preparar una tanda solo se edita `queue.json`:
 
-- `videos`: `id`, `title`, `description`, `tags`, `categoryId`, `language`, `video` (o `parts` + `size` si pasa los 100 MB), `thumbnail` (largos), `preview`, `date`, `time`. Se reemplaza la lista completa en cada tanda.
+- `videos`: `id`, `title`, `description`, `tags`, `categoryId`, `language`, `video` (o `parts` + `size` si pasa los 100 MB), `thumbnail` (largos), `preview`, `date`, `time`, `reserved` (mantiene su día aunque esté ocupado; el orden nuevo lo deja libre). Se reemplaza la lista completa en cada tanda.
 - `changes`: miniaturas nuevas para videos ya publicados (`title`, `thumbnail` con `?v=N`).
 - `playlists`: `title`, `description`, `match` (expresión que calza con el título).
-- `share`: `title`, `text`. `links`: `to`, `shorts` (pendientes de "Video relacionado").
+- `share`: `title`, `text`. `links`: lista de `to`, `shorts` y `after` opcional (no avisa antes de esa fecha), pendientes de "Video relacionado".
 - `order`: `id` (nuevo en cada cambio), `time`, `note`, `titles`. Ofrece reprogramar los shorts en ese orden, uno por día desde el primer día libre. Desaparece cuando ya están así.
 - `remove`: videos programados que se ofrece borrar (`id`, `title`, `date`, `time`). Nunca borra publicados.
 

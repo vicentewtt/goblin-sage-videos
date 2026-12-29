@@ -1,94 +1,165 @@
 {
- "videos": [],
- "remove": [
-  {
-   "id": "xqZ9HIv7q2w",
-   "title": "La historia de MINECRAFT",
-   "date": "2026-12-28",
-   "time": "20:00"
+  "videos": [
+    {
+      "id": "rockstar",
+      "title": "La historia de Rockstar Games explicada en Minecraft",
+      "description": "Un despido, un computador comprado para jugar y un policía que no sabía manejar. Así empezó Rockstar Games: de una fábrica de relojes en Escocia a vender 3790 millones de dólares en un solo día con GTA 6.\n\nEsta es la historia de Rockstar, explicada en Minecraft y con fotos reales.\n\n¿Con qué GTA empezaste tú? Te leo en los comentarios.\n\nCAPÍTULOS\n0:00 El hackeo del hotel\n0:30 Una fábrica de relojes\n1:09 El error que salvó a GTA\n1:57 Nace Rockstar\n2:23 Medio corazón de vida\n3:15 El cofre escondido\n3:42 Un diamante en la basura\n4:01 GTA 5 no cabe en Minecraft\n4:32 El precio\n5:01 Volvamos al hotel\n5:28 Trece años esperando\n\nFUENTES\n· Ventas de GTA 6, GTA 5 y la franquicia: Take-Two Interactive, comunicado a la SEC del 20 de noviembre de 2026 (estimaciones de la empresa)\n· GTA 5, mil millones en tres días: Take-Two Interactive, 20 de septiembre de 2013\n· Red Dead Redemption 2, 725 millones: Take-Two Interactive, 30 de octubre de 2018\n· Contenido oculto de San Andreas: Comisión Federal de Comercio de EE. UU. (FTC)\n· Origen de DMA Design y GTA: The Courier, The Guardian, PCGamesN, Galaxus\n· GTA 3 y el 11 de septiembre: entrevistas a Dan Houser en IGN y GameSpot\n· Semanas de cien horas: GameSpot\n· Salida de Dan Houser: Take-Two Interactive, documento a la SEC de 2020\n· Ataque informático de 2022 y despidos de 2025: BBC\n\nFOTOS\nHotel: Andy Li (CC0), es otro hotel de la misma cadena · Aparato de TV: ubahnverleih (CC0) · Dundee: Colin Park (CC BY-SA 2.0) · Amiga 1000: Rama y Musée Bolo (CC BY-SA 2.0 fr) · Parlamento: UK Parliament (CC BY 3.0) · Rockstar North: Discott (CC0) · Nueva York: Kobayashi Yoshinori, 小林良規 (CC BY-SA 4.0) · PlayStation 2: Evan-Amos (dominio público) · FTC: Kurt Kaiser (CC0) · San Diego: Rufustelestrat (CC BY 2.5). Todas vía Wikimedia Commons, recortadas.\n\nMÚSICA\nSecunda, de Jeremy Soule (The Elder Scrolls V: Skyrim)\n\nVideo hecho por fans con fines informativos. No está asociado a Rockstar Games, Take-Two ni Mojang.\n\n#Rockstar #GTA6 #Minecraft\n",
+      "tags": [
+        "rockstar games",
+        "historia de rockstar",
+        "gta 6",
+        "gta 5",
+        "gta",
+        "grand theft auto",
+        "minecraft",
+        "explicado en minecraft",
+        "red dead redemption",
+        "san andreas",
+        "hackeo gta 6",
+        "historia de los videojuegos",
+        "documental"
+      ],
+      "categoryId": "20",
+      "language": "es-419",
+      "video": "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/rockstar_0.bin",
+      "parts": [
+        "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/rockstar_0.bin",
+        "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/rockstar_1.bin",
+        "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/rockstar_2.bin",
+        "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/rockstar_3.bin",
+        "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/explicado/rockstar_4.bin"
+      ],
+      "size": 413129197,
+      "thumbnail": "media/rockstar.jpg",
+      "preview": "media/rockstar.jpg",
+      "date": "2027-01-03",
+      "time": "20:00"
+    },
+    {
+      "id": "corto_rockstar",
+      "title": "Hackeó GTA 6 desde la tele de un hotel",
+      "description": "La policía le quitó el computador. Con la tele de un hotel, un aparatito y un celular se llevó noventa videos secretos de GTA 6.\n\nLa historia completa está en mi canal: \"La historia de Rockstar Games explicada en Minecraft\".\n\nFoto: ubahnverleih (CC0), vía Wikimedia Commons. Datos: BBC.\n\n#GTA6 #Minecraft #Shorts",
+      "tags": [
+        "gta 6",
+        "hackeo gta 6",
+        "rockstar games",
+        "gta",
+        "minecraft",
+        "explicado en minecraft",
+        "casos reales",
+        "shorts"
+      ],
+      "categoryId": "20",
+      "language": "es-419",
+      "video": "https://raw.githubusercontent.com/vicentewtt/goblin-sage-videos/shorts/s7.mp4",
+      "preview": "media/corto7.jpg",
+      "date": "2027-01-04",
+      "time": "19:30",
+      "reserved": true
+    }
+  ],
+  "remove": [
+    {
+      "id": "xqZ9HIv7q2w",
+      "title": "La historia de MINECRAFT",
+      "date": "2026-12-28",
+      "time": "20:00"
+    },
+    {
+      "id": "gAxcuZVeX-k",
+      "title": "La armadura de caballo que arruinó los videojuegos",
+      "date": "2026-12-29",
+      "time": "20:00"
+    },
+    {
+      "id": "0WZCzU5SrN4",
+      "title": "El tren de Fallout 3 era una PERSONA",
+      "date": "2026-12-30",
+      "time": "20:00"
+    },
+    {
+      "id": "v_d0Jdw29w0",
+      "title": "El misterio de Pie Grande en GTA San Andreas",
+      "date": "2026-12-31",
+      "time": "20:00"
+    },
+    {
+      "id": "3fDN0neOvxE",
+      "title": "Capcom botó este juego. Hoy es RED DEAD REDEMPTION",
+      "date": "2027-01-01",
+      "time": "20:00"
+    },
+    {
+      "id": "N5Llel20cZE",
+      "title": "La abeja que casi rompe SKYRIM",
+      "date": "2027-01-02",
+      "time": "20:00"
+    },
+    {
+      "id": "kyTEYJbf4z4",
+      "title": "Este juego raro SALVÓ a Bethesda",
+      "date": "2027-01-03",
+      "time": "20:00"
+    }
+  ],
+  "changes": [],
+  "share": {
+    "title": "El escape de Alcatraz explicado en Minecraft",
+    "text": "Tres presos escaparon de Alcatraz y dejaron cabezas falsas en sus camas. La historia real, explicada en Minecraft:"
   },
-  {
-   "id": "gAxcuZVeX-k",
-   "title": "La armadura de caballo que arruinó los videojuegos",
-   "date": "2026-12-29",
-   "time": "20:00"
-  },
-  {
-   "id": "0WZCzU5SrN4",
-   "title": "El tren de Fallout 3 era una PERSONA",
-   "date": "2026-12-30",
-   "time": "20:00"
-  },
-  {
-   "id": "v_d0Jdw29w0",
-   "title": "El misterio de Pie Grande en GTA San Andreas",
-   "date": "2026-12-31",
-   "time": "20:00"
-  },
-  {
-   "id": "3fDN0neOvxE",
-   "title": "Capcom botó este juego. Hoy es RED DEAD REDEMPTION",
-   "date": "2027-01-01",
-   "time": "20:00"
-  },
-  {
-   "id": "N5Llel20cZE",
-   "title": "La abeja que casi rompe SKYRIM",
-   "date": "2027-01-02",
-   "time": "20:00"
-  },
-  {
-   "id": "kyTEYJbf4z4",
-   "title": "Este juego raro SALVÓ a Bethesda",
-   "date": "2027-01-03",
-   "time": "20:00"
+  "links": [
+    {
+      "to": "El escape de Alcatraz explicado en Minecraft",
+      "shorts": [
+        "La historia de GTA 5 contada en Minecraft",
+        "La cabeza FALSA que engañó a los guardias de Alcatraz"
+      ]
+    },
+    {
+      "to": "La historia de Rockstar Games explicada en Minecraft",
+      "after": "2027-01-03T20:00:00-03:00",
+      "shorts": [
+        "La historia de GTA 5 contada en Minecraft",
+        "La historia de GTA 4 contada en Minecraft",
+        "La historia de GTA San Andreas contada en Minecraft",
+        "La historia de Red Dead Redemption 2 contada en Minecraft",
+        "Hackeó GTA 6 desde la tele de un hotel"
+      ]
+    }
+  ],
+  "playlists": [
+    {
+      "title": "Explicado en Minecraft",
+      "description": "Casos reales contados con las reglas de Minecraft.",
+      "match": "explicado en minecraft"
+    },
+    {
+      "title": "En este mundo…",
+      "description": "Historias de mundos con una regla rara, hechas en Minecraft.",
+      "match": "^en este mundo"
+    }
+  ],
+  "order": {
+    "id": "2026-12-28-rockstar",
+    "time": "19:30",
+    "note": "Primero los cinco de \"En este mundo\", después los de juegos. Uno por día, a las 19:30. El lunes 4 queda libre para el corto de Rockstar.",
+    "titles": [
+      "En este mundo, si prometes algo, no puedes dormir #minecraft #shorts",
+      "En este mundo, la nariz te crece por metiche #minecraft #shorts",
+      "En este mundo, si te olvidan, te vuelves transparente #minecraft #shorts",
+      "En este mundo, el sol no sale hasta que se ríe #minecraft #shorts",
+      "En este mundo, tu sombra se atreve más que tú #minecraft #shorts",
+      "La historia de GTA San Andreas contada en Minecraft",
+      "La historia de GTA Vice City contada en Minecraft",
+      "La historia de Red Dead Redemption contada en Minecraft",
+      "La historia de The Last of Us contada en Minecraft",
+      "La historia de God of War contada en Minecraft",
+      "La historia de Silent Hill 2 contada en Minecraft",
+      "La historia de BioShock contada en Minecraft",
+      "La historia de SkyBlock",
+      "4 trucos de Minecraft que deberías estar usando",
+      "El grito más triste de Minecraft lo hizo un gato",
+      "Caminó 14 años hasta el fin del mundo de Minecraft"
+    ]
   }
- ],
- "changes": [],
- "share": {
-  "title": "El escape de Alcatraz explicado en Minecraft",
-  "text": "Tres presos escaparon de Alcatraz y dejaron cabezas falsas en sus camas. La historia real, explicada en Minecraft:"
- },
- "links": {
-  "to": "El escape de Alcatraz explicado en Minecraft",
-  "shorts": [
-   "La historia de GTA 5 contada en Minecraft",
-   "La cabeza FALSA que engañó a los guardias de Alcatraz"
-  ]
- },
- "playlists": [
-  {
-   "title": "Explicado en Minecraft",
-   "description": "Casos reales contados con las reglas de Minecraft.",
-   "match": "explicado en minecraft"
-  },
-  {
-   "title": "En este mundo…",
-   "description": "Historias de mundos con una regla rara, hechas en Minecraft.",
-   "match": "^en este mundo"
-  }
- ],
- "order": {
-  "id": "2026-12-28",
-  "time": "19:30",
-  "note": "Primero los cinco de \"En este mundo\", después los de juegos. Uno por día, a las 19:30.",
-  "titles": [
-   "En este mundo, si prometes algo, no puedes dormir #minecraft #shorts",
-   "En este mundo, la nariz te crece por metiche #minecraft #shorts",
-   "En este mundo, si te olvidan, te vuelves transparente #minecraft #shorts",
-   "En este mundo, el sol no sale hasta que se ríe #minecraft #shorts",
-   "En este mundo, tu sombra se atreve más que tú #minecraft #shorts",
-   "La historia de GTA San Andreas contada en Minecraft",
-   "La historia de GTA Vice City contada en Minecraft",
-   "La historia de Red Dead Redemption contada en Minecraft",
-   "La historia de The Last of Us contada en Minecraft",
-   "La historia de God of War contada en Minecraft",
-   "La historia de Silent Hill 2 contada en Minecraft",
-   "La historia de BioShock contada en Minecraft",
-   "La historia de SkyBlock",
-   "4 trucos de Minecraft que deberías estar usando",
-   "El grito más triste de Minecraft lo hizo un gato",
-   "Caminó 14 años hasta el fin del mundo de Minecraft"
-  ]
- }
 }

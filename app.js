@@ -1,6 +1,6 @@
 // Uploads the prepared queue (queue.json) and any local files to YouTube, straight from the browser.
-import { createPanel } from './panel.js?v=12';
-const VERSION = 12; // same number as config.json and the ?v= marks
+import { createPanel } from './panel.js?v=13';
+const VERSION = 13; // same number as config.json and the ?v= marks
 const API = 'https://www.googleapis.com/youtube/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/youtube/v3';
 // One permission for everything the page does; stats are optional.
@@ -180,10 +180,11 @@ function refreshSchedule() {
 }
 
 // Moves videos whose slot already passed or is already used on the channel.
+// A `reserved` video keeps its slot: the new order of the shorts leaves that day free.
 function fixDates() {
   for (const v of videos) {
     if (v.state === 'done' || v.state === 'exists' || v.mode !== 'schedule') continue;
-    if (isLate(at(v)) || taken(at(v), v)) { v.date = nextFreeDate(v.time, v); v.moved = true; }
+    if (isLate(at(v)) || (!v.reserved && taken(at(v), v))) { v.date = nextFreeDate(v.time, v); v.moved = true; }
   }
 }
 
