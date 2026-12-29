@@ -195,3 +195,12 @@ button.event:hover, button.event[aria-expanded=true] { background:#f5f5f5; }
   .number { font-size:26px; }
   .answer { flex-direction:column; } .answer .ghost { min-height:48px; }
 }
+
+.clean { max-height:520px; overflow-y:auto; border-bottom:2px solid #000; }
+.clean li:last-child { border-bottom:0; }
+.clean label { align-items:center; }
+.clean img { width:112px; aspect-ratio:16 / 9; object-fit:cover; flex:none; background:#eee; }
+.clean b { overflow-wrap:anywhere; line-height:1.25; }
+.clean-tools { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+.clean-tools .primary { width:auto; }
+.clean-tools[hidden] { display:none; }

@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cpath d='M16 6v15M9 13l7-7 7 7M7 26h18' stroke='%23fff' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <header class="top">
@@ -56,6 +56,18 @@
       <ul id="jobs" class="jobs"></ul>
     </section>
 
+    <section id="cleanBox" class="block" hidden>
+      <h2>Shorts antiguos</h2>
+      <p>Marca los que quieras sacar. Ocultar los deja en privado y se puede deshacer en Studio. Borrar es para siempre.</p>
+      <ul id="clean" class="remove clean"></ul>
+      <div id="cleanTools" class="clean-tools">
+        <button id="cleanAll" type="button" class="link">Marcar todos</button>
+        <button id="cleanHide" type="button" class="primary">Ocultar</button>
+        <button id="cleanErase" type="button" class="danger">Borrar para siempre</button>
+      </div>
+      <p id="cleanNote" class="status" role="status" aria-live="polite"></p>
+    </section>
+
     <section id="removeBox" class="block" hidden>
       <h2>Videos programados, por borrar</h2>
       <p>Se borran del canal para siempre. Desmarca el que quieras conservar.</p>
@@ -96,6 +108,6 @@
   </section>
 </main>
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script type="module" src="app.js?v=13"></script>
+<script type="module" src="app.js?v=14"></script>
 </body>
 </html>

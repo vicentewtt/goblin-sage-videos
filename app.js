@@ -1,6 +1,6 @@
 // Uploads the prepared queue (queue.json) and any local files to YouTube, straight from the browser.
-import { createPanel } from './panel.js?v=13';
-const VERSION = 13; // same number as config.json and the ?v= marks
+import { createPanel } from './panel.js?v=14';
+const VERSION = 14; // same number as config.json and the ?v= marks
 const API = 'https://www.googleapis.com/youtube/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/youtube/v3';
 // One permission for everything the page does; stats are optional.

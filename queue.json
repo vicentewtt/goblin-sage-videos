@@ -102,12 +102,7 @@
       "time": "20:00"
     }
   ],
-  "changes": [
-    {
-      "title": "La historia de Rockstar Games explicada en Minecraft",
-      "thumbnail": "media/rockstar.jpg?v=3"
-    }
-  ],
+  "changes": [],
   "share": {
     "title": "El escape de Alcatraz explicado en Minecraft",
     "text": "Tres presos escaparon de Alcatraz y dejaron cabezas falsas en sus camas. La historia real, explicada en Minecraft:"
@@ -166,5 +161,9 @@
       "El grito más triste de Minecraft lo hizo un gato",
       "Caminó 14 años hasta el fin del mundo de Minecraft"
     ]
+  },
+  "clean": {
+    "before": "2026-12-28T00:00:00-03:00",
+    "keep": "minecraft|en este mundo|alcatraz"
   }
 }

@@ -433,6 +433,70 @@ export function createPanel(ctx) {
     $('jobsBox').hidden = !rows.length;
   }
 
+  // ---------- old shorts: hide or delete the ones picked by hand
+  const picked = new Set();
+  let armed = 0, cleaning = false, cleanNote = '';
+  const oldShorts = () => {
+    const rule = ctx.queue().clean;
+    return rule ? live().filter((v) => kindOf(v) === 'short' && new Date(v.snippet.publishedAt) < new Date(rule.before) && !new RegExp(rule.keep, 'i').test(`${v.snippet.title} ${v.snippet.description || ''}`)).reverse() : [];
+  };
+
+  async function clean(erase) {
+    const list = oldShorts().filter((v) => picked.has(v.id));
+    if (cleaning || !list.length) return;
+    // Deleting cannot be undone, so it needs a second press on the same button.
+    if (erase && Date.now() - armed > 8000) { armed = Date.now(); renderCleanTools(); setTimeout(renderCleanTools, 8100); return; }
+    armed = 0; cleaning = true;
+    let done = 0;
+    try {
+      await ctx.getToken();
+      for (const v of list) {
+        cleanNote = `${erase ? 'Borrando' : 'Ocultando'} ${done + 1} de ${list.length}`;
+        renderClean();
+        if (erase) {
+          await api(`videos?id=${v.id}`, { method: 'DELETE' });
+          const all = ctx.channelVideos(); all.splice(all.indexOf(v), 1);
+        } else {
+          const old = v.status;
+          const res = await api('videos?part=status', { method: 'PUT', body: { id: v.id, status: { privacyStatus: 'private', license: old.license, embeddable: old.embeddable,
+            publicStatsViewable: old.publicStatsViewable, selfDeclaredMadeForKids: old.selfDeclaredMadeForKids ?? false, containsSyntheticMedia: old.containsSyntheticMedia ?? false } } });
+          v.status = { ...old, ...res.status, privacyStatus: 'private' };
+        }
+        picked.delete(v.id); done++;
+      }
+      cleanNote = `Listo: ${count(done, 'short', 'shorts')} ${erase ? (done === 1 ? 'borrado' : 'borrados') : (done === 1 ? 'oculto' : 'ocultos')}.`;
+    } catch (e) { cleanNote = `${message(e).replace(/\.?$/, '.')} Se ${erase ? 'borraron' : 'ocultaron'} ${done} de ${list.length}.`; }
+    cleaning = false;
+    ctx.renderAll();
+  }
+
+  function renderClean() {
+    const list = oldShorts();
+    $('cleanBox').hidden = !list.length && !cleanNote;
+    const top = $('clean').scrollTop;
+    $('clean').replaceChildren(...list.map((v) => {
+      const box = el('input', { type: 'checkbox', checked: picked.has(v.id), disabled: cleaning, onchange: (e) => { picked[e.target.checked ? 'add' : 'delete'](v.id); armed = 0; cleanNote = ''; renderCleanTools(); } });
+      return el('li', {}, el('label', {}, box, el('img', { src: v.snippet.thumbnails?.medium?.url || '', alt: '', loading: 'lazy' }), el('span', {}, el('b', { textContent: v.snippet.title }),
+        el('small', { textContent: `${count(v.statistics?.viewCount, 'vista', 'vistas')}, ${new Date(v.snippet.publishedAt).toLocaleDateString('es-CL', { day: 'numeric', month: 'long' })}` }))));
+    }));
+    $('clean').scrollTop = top;
+    renderCleanTools();
+  }
+
+  function renderCleanTools() {
+    const list = oldShorts(), n = list.filter((v) => picked.has(v.id)).length, off = cleaning || !n || ctx.isBusy();
+    $('cleanTools').hidden = !list.length;
+    $('cleanAll').textContent = n === list.length ? 'Desmarcar todos' : 'Marcar todos';
+    $('cleanAll').disabled = $('cleanHide').disabled = cleaning;
+    $('cleanHide').disabled = $('cleanErase').disabled = off;
+    $('cleanHide').textContent = n ? `Ocultar ${n}` : 'Ocultar';
+    $('cleanErase').textContent = armed && Date.now() - armed < 8000 ? `Toca otra vez para borrar ${n}` : n ? `Borrar ${n} para siempre` : 'Borrar para siempre';
+    $('cleanNote').textContent = cleanNote;
+  }
+  $('cleanAll').onclick = () => { const list = oldShorts(), all = list.every((v) => picked.has(v.id)); for (const v of list) picked[all ? 'delete' : 'add'](v.id); armed = 0; renderClean(); };
+  $('cleanHide').onclick = () => clean(false);
+  $('cleanErase').onclick = () => clean(true);
+
   // ---------- tabs
   const TABS = ['subir', 'calendario', 'videos', 'comentarios'];
   function showTab() {
@@ -444,7 +508,7 @@ export function createPanel(ctx) {
   addEventListener('hashchange', showTab);
   $('copyReport').onclick = (e) => copy(reportText(), e.currentTarget);
 
-  function render() { renderCalendar(); renderStats(); renderComments(); renderJobs(); }
+  function render() { renderCalendar(); renderStats(); renderComments(); renderJobs(); renderClean(); }
 
   // Fast parts first; stats need several requests.
   async function refresh() {
